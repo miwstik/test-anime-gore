@@ -42,7 +42,7 @@
     tap('a-map', () => UI.openMap());
     tap('a-quick', () => G.usePotionQuick());
     tap('bubble', () => G.interact());
-    tap('bmap2', () => UI.openMap());
+    tap('mmc', () => UI.openMap());
     on('bmenu', 'click', () => UI.openMenu());
     joystick();
     // combat
@@ -93,42 +93,54 @@
   UI.quest = function () {
     const m = G.map; if (!m) return;
     const st = G.state, info = m.info;
-    $('q-t').textContent = 'QUÊTE : ' + info.title;
+    $('q-t').textContent = 'ÉTAGE ' + info.n + (info.boss ? ' · GARDIEN' : ' · OBJECTIF');
     let o;
     if (info.boss) o = m.portal ? 'Franchir le portail runique' : 'Vaincre ' + G.ENEMIES[info.boss].name;
     else o = st.key ? 'Rejoindre le portail runique' : 'Trouver la clé des ombres';
     $('q-o').textContent = o;
     $('quest').classList.toggle('done', !!(st.key || m.portal && info.boss));
   };
-  let lastHud = '';
+  let lastHud = '', teamBuilt = false;
   UI.tick = function () {
     if (G.mode === 'explore' || G.mode === 'transition') hud();
     if (G.mode === 'explore' && G.map) drawMini($('mmc'), 8.5, true);
   };
+  function buildTeam() {
+    $('team').innerHTML = G.PARTY_ORDER.map((id, i) => '<div class="tm' + (i === 0 ? ' lead' : '') + '" id="tm-' + id + '"><div class="por" style="background-image:' + heroPortrait(id) + '"></div><div><div class="nm"><span>' + G.HEROES[id].name + '</span><small id="tml-' + id + '"></small></div><div class="bar hp"><i id="tmh-' + id + '"></i><b id="tmt-' + id + '"></b></div><div class="bar mp"><i id="tmm-' + id + '"></i></div></div></div>').join('');
+    teamBuilt = true;
+    // le bandeau de quête se place sous le panneau d'équipe
+    requestAnimationFrame(() => { const r = $('team').getBoundingClientRect(); document.documentElement.style.setProperty('--qt', (r.height + 14) + 'px'); });
+  }
   function hud() {
     const st = G.state; if (!st) return;
-    const k = st.heroes.kai, mx = G.heroMax('kai');
-    const key = [k.lvl, k.hp, k.mp, Math.round(st.stamina), st.gold, st.shards].join('|');
+    if (!teamBuilt) buildTeam();
+    const key = G.PARTY_ORDER.map((id) => { const h = st.heroes[id]; return h.lvl + ',' + h.hp + ',' + h.mp; }).join('|') + '|' + Math.round(st.stamina) + '|' + st.gold + '|' + st.shards + '|' + st.items.potion;
     if (key !== lastHud) {
       lastHud = key;
-      $('h-nm').textContent = 'LV. ' + k.lvl + '  KAI';
-      $('h-hp').style.width = (100 * Math.max(0, k.hp) / mx.hp) + '%';
-      $('h-hpt').textContent = G.fmt(Math.max(0, k.hp)) + '/' + G.fmt(mx.hp);
-      $('h-mp').style.width = (100 * k.mp / mx.mp) + '%';
-      $('h-st').style.width = st.stamina + '%';
+      for (const id of G.PARTY_ORDER) {
+        const h = st.heroes[id], mx = G.heroMax(id), hp = Math.max(0, h.hp);
+        $('tml-' + id).textContent = 'Nv ' + h.lvl;
+        $('tmh-' + id).style.width = (100 * hp / mx.hp) + '%';
+        $('tmt-' + id).textContent = G.fmt(hp) + ' / ' + G.fmt(mx.hp);
+        $('tmm-' + id).style.width = (100 * h.mp / mx.mp) + '%';
+        $('tm-' + id).classList.toggle('ko', hp <= 1);
+      }
       $('h-gold').textContent = G.fmt(st.gold); $('h-sh').textContent = st.shards;
-      $('h-por').style.backgroundImage = heroPortrait('kai');
+      $('st-ring').style.strokeDashoffset = (207.3 * (1 - st.stamina / 100)).toFixed(1);
+      $('a-dash').classList.toggle('low', st.stamina < 30);
+      $('a-pot').textContent = st.items.potion; $('a-pot').classList.toggle('zero', !st.items.potion);
     }
-    // bulle d'interaction
+    // action contextuelle + bulle
     const t0 = G.mode === 'explore' ? G.Explore.target : null, t = t0 && t0.interact ? t0 : null, b = $('bubble');
-    $('a-int').classList.toggle('hot', !!t);
+    $('a-int').classList.toggle('hot', !!t); $('a-int').classList.toggle('idle', !t);
     if (t && G.view) {
       const label = t.interact.type === 'portal' ? (st.key || G.map.info.boss ? 'Franchir le portail' : 'Portail scellé') : t.interact.label || 'Examiner';
       $('bub-t').textContent = label;
+      $('a-int-l').textContent = label.split(' ')[0];
       const s = G.iso(t.x, t.y), v = G.view;
-      const x = (s.x - v.cx) * v.zoom + v.w / 2, y = (s.y - 70 - v.cy) * v.zoom + v.h / 2;
-      b.style.left = G.clamp(x, 120, v.w - 120) + 'px'; b.style.top = G.clamp(y, 150, v.h - 280) + 'px'; b.hidden = false;
-    } else b.hidden = true;
+      const x = (s.x - v.cx) * v.zoom + v.w / 2, y = (s.y - 64 - v.cy) * v.zoom + v.h / 2;
+      b.style.left = G.clamp(x, 120, v.w - 120) + 'px'; b.style.top = G.clamp(y, 230, v.h - 260) + 'px'; b.hidden = false;
+    } else { b.hidden = true; $('a-int-l').textContent = 'Interagir'; }
   }
 
   // ---------- mini-carte ----------
@@ -267,6 +279,7 @@
       const ok = st.items[id] > 0 && (id !== 'phenix' || anyDead);
       return '<button class="it" data-it="' + id + '"' + (ok ? '' : ' disabled') + '><span>' + esc(it.name) + '<small>' + esc(it.desc) + '</small></span><b>×' + (st.items[id] || 0) + '</b></button>';
     }).join('');
+    p.style.bottom = (window.innerHeight - $('cmds').getBoundingClientRect().top + 8) + 'px';
     p.hidden = false;
     p.querySelectorAll('[data-it]').forEach((b) => (b.onclick = () => { p.hidden = true; G.sfx('click'); G.Combat.choose({ item: b.dataset.it }); }));
   }
@@ -286,22 +299,25 @@
 
   UI.combatOpen = function () {
     $('hud').hidden = true; $('combat').hidden = false; $('itemsPop').hidden = true;
-    $('ic-atk').style.backgroundImage = G.spr('icon_attack') ? G.thumb('icon_attack') : '';
-    if (!G.spr('icon_attack')) $('ic-atk').innerHTML = '<svg viewBox="0 0 32 32" style="width:100%;height:100%"><path d="M26 3l3 3-15 15-3-3zM10 19l3 3-4 4-1 3-3-3 3-1z" fill="#c69bff"/></svg>';
-    $('party').innerHTML = G.PARTY_ORDER.map((id) => '<div class="pc panel" id="pc-' + id + '"><div class="por" style="background-image:' + heroPortrait(id) + '"></div><div><div class="nm"><span>' + G.HEROES[id].name.toUpperCase() + '</span><small id="pcl-' + id + '"></small></div><div class="bar hpg"><i id="pch-' + id + '"></i><b id="pcht-' + id + '"></b></div><div class="bar mp"><i id="pcm-' + id + '"></i></div></div></div>').join('');
+    const ia = $('ic-atk');
+    if (G.spr('icon_attack')) { ia.style.backgroundImage = G.thumb('icon_attack'); ia.innerHTML = ''; }
+    else ia.innerHTML = '<svg viewBox="0 0 32 32" style="width:100%;height:100%"><path d="M26 3l3 3-15 15-3-3zM10 19l3 3-4 4-1 3-3-3 3-1z" fill="#c69bff"/></svg>';
+    $('party').innerHTML = G.PARTY_ORDER.map((id) => '<div class="pc panel" id="pc-' + id + '"><div class="por" style="background-image:' + heroPortrait(id) + '"></div><div class="nm">' + G.HEROES[id].name.toUpperCase() + '<small id="pcl-' + id + '"></small></div><div class="bars"><div class="bar hpg"><i id="pch-' + id + '"></i><b id="pcht-' + id + '"></b></div><div class="bar mp"><i id="pcm-' + id + '"></i></div><div class="bar ult"><i id="pcu-' + id + '"></i></div></div></div>').join('');
     UI.combatRefresh();
   };
   UI.combatClose = function () { $('combat').hidden = true; $('hud').hidden = !(G.mode !== 'title' && G.state); if (UI.modalOpen()) { UI._onClose = null; $('modal').hidden = true; } };
   UI.combatViewport = function () {
     const o = $('order').getBoundingClientRect(), b = $('cbot').getBoundingClientRect();
     if (!o.height) return { top: 0, bottom: window.innerHeight };
+    // paysage bas : les panneaux sont sur les côtés, la scène occupe toute la hauteur
+    if (window.innerWidth > window.innerHeight && window.innerHeight < 560) return { top: o.bottom, bottom: window.innerHeight - 10 };
     return { top: o.bottom, bottom: b.top + 30 };
   };
   let capT = null;
   UI.caption = function (txt, hero) {
     const c = $('caption');
     c.innerHTML = esc(txt).replace(/\[(.+?)\]/, '<em>[$1]</em>');
-    c.style.top = ($('cbot').getBoundingClientRect().top - 46) + 'px';
+    c.style.top = ($('prompt').getBoundingClientRect().top - 44) + 'px';
     c.classList.add('on'); clearTimeout(capT); capT = setTimeout(() => c.classList.remove('on'), 1500);
   };
 
@@ -314,41 +330,55 @@
     const lv = Math.round(3 + C.info.n * 3.6);
     if (boss) {
       const pct = Math.ceil((100 * boss.hp) / boss.maxhp);
-      $('ci-t').textContent = 'BOSS : ' + boss.name.toUpperCase() + ' [LV.' + (lv + 3) + '] - PV ' + pct + '%';
-      $('ci-hp').style.width = pct + '%';
-      $('ci-seg').innerHTML = [75, 50, 25, 0].map((s) => '<span class="' + (pct > s ? '' : 'off') + '"></span>').join('');
+      $('ci-t').textContent = 'BOSS · ' + boss.name + ' · Nv ' + (lv + 3);
+      $('ci-hp').style.width = pct + '%'; $('ci-pct').textContent = pct + ' %';
     } else {
       const tot = foes.reduce((a, f) => a + f.maxhp, 0), hp = foes.reduce((a, f) => a + f.hp, 0);
       const names = {}; foes.forEach((f) => (names[f.name] = (names[f.name] || 0) + 1));
-      $('ci-t').textContent = Object.entries(names).map(([n, k]) => (k > 1 ? k + '× ' : '') + n).join(' · ') + ' [LV.' + lv + ']';
-      $('ci-hp').style.width = (100 * hp / tot) + '%'; $('ci-seg').innerHTML = '';
+      $('ci-t').textContent = Object.entries(names).map(([n, k]) => (k > 1 ? k + '× ' : '') + n).join(' · ') + ' · Nv ' + lv;
+      $('ci-hp').style.width = (100 * hp / tot) + '%'; $('ci-pct').textContent = '';
     }
     // ordre des tours
-    const q = [C.current].concat(C.preview(6)).filter(Boolean).slice(0, 7);
-    $('ord').innerHTML = q.map((u, i) => '<div class="tk ' + (u.side === 'foe' ? 'foe' : '') + (i === 0 ? ' cur' : '') + '" style="background-image:' + (u.side === 'hero' ? heroPortrait(u.key) : foePortrait(u.def)) + '"></div>').join('');
+    const q = [C.current].concat(C.preview(5)).filter(Boolean).slice(0, 6);
+    const curU = q[0];
+    $('ord').innerHTML = q.map((u, i) => '<div class="tk ' + (u.side === 'foe' ? 'foe' : '') + (i === 0 ? ' cur' : '') + '" title="' + esc(u.name) + '" style="background-image:' + (u.side === 'hero' ? heroPortrait(u.key) : foePortrait(u.def)) + '"></div>' + (i === 0 ? '<span class="sep">›</span>' : '')).join('') +
+      (curU ? '<div class="lbl">Tour de ' + esc(curU.side === 'hero' ? curU.name : curU.name) + '<small>bleu : alliés · rouge : ennemis</small></div>' : '');
     // équipe
     for (const u of C.heroes()) {
-      $('pch-' + u.key).style.width = (100 * u.hp / u.maxhp) + '%'; $('pcht-' + u.key).textContent = G.fmt(u.hp) + '/' + G.fmt(u.maxhp);
-      $('pcm-' + u.key).style.width = (100 * u.mp / u.maxmp) + '%'; $('pcl-' + u.key).textContent = u.mp + ' PM';
+      $('pch-' + u.key).style.width = (100 * u.hp / u.maxhp) + '%'; $('pcht-' + u.key).textContent = G.fmt(u.hp) + ' / ' + G.fmt(u.maxhp);
+      $('pcm-' + u.key).style.width = (100 * u.mp / u.maxmp) + '%'; $('pcl-' + u.key).textContent = u.dead ? 'K.O.' : u.mp + ' PM';
+      $('pcu-' + u.key).style.width = Math.min(100, u.ult || 0) + '%';
       $('pc-' + u.key).classList.toggle('cur', C.current === u); $('pc-' + u.key).classList.toggle('ko', u.dead);
     }
+    // bandeau d'état
+    const pend = cur(), pr = $('prompt');
+    const tgt = C.target && !C.target.dead ? C.target : C.foes()[0];
+    if (C.over) pr.innerHTML = '<span><b>Combat terminé</b></span>';
+    else if (pend && !C.auto) pr.innerHTML = '<span>À toi : <b>' + esc(pend.name) + '</b></span><span class="tg">Cible : ' + esc(tgt ? tgt.name : '—') + ' <small>(touchez un ennemi)</small></span>';
+    else if (C.auto) pr.innerHTML = '<span><b>Combat automatique</b></span><span class="tg"><small>touchez AUTO pour reprendre la main</small></span>';
+    else if (C.current) pr.innerHTML = '<span>' + (C.current.side === 'foe' ? 'Tour ennemi : ' : 'Tour de ') + '<b>' + esc(C.current.name) + '</b>…</span>';
+    pr.classList.toggle('foe', !!(C.current && C.current.side === 'foe' && !pend));
     // commandes
-    const u = cur() || (C.current && C.current.side === 'hero' ? C.current : C.heroes().find((h) => !h.dead));
-    const can = !!cur() && !C.auto;
+    const u = pend ? pend : (C.current && C.current.side === 'hero' ? C.current : C.heroes().find((h) => !h.dead));
+    const can = !!pend && !C.auto;
     const H = G.HEROES[u.key];
-    $('skl').innerHTML = H.skills.map((id, i) => {
+    $('skl').innerHTML = H.skills.map((id) => {
       const S = G.SKILLS[id], ic = S.icon && G.spr(S.icon) ? 'background-image:' + G.thumb(S.icon) : '';
       const glyph = ic ? '' : { fracas: '✦', egide: '⛨', runes: '✷', sceau: '✚' }[id] || '✦';
-      return '<button class="sk" data-sk="' + id + '"' + (can && u.mp >= S.mp ? '' : ' disabled') + ' title="' + esc(S.desc) + '"><span class="ic" style="' + ic + ';color:' + H.color + '">' + glyph + '</span>' + esc(S.name) + '<small>' + S.mp + ' PM</small></button>';
+      const enough = u.mp >= S.mp;
+      return '<button class="cb" data-sk="' + id + '"' + (can && enough ? '' : ' disabled') + '><span class="ic" style="' + ic + ';color:' + H.color + ';border:1px solid #56637a">' + glyph + '</span>' + esc(S.name) + '<small><span class="cost' + (enough ? '' : ' no') + '">' + S.mp + ' PM</span> · ' + esc(S.tag || '') + '</small></button>';
     }).join('');
     $('skl').querySelectorAll('[data-sk]').forEach((b) => (b.onclick = () => act(b.dataset.sk)));
     $('c-atk').disabled = !can; $('c-def').disabled = !can; $('c-obj').disabled = !can;
-    const ult = Math.floor(u.ult || 0);
+    const nItems = Object.values(G.state.items).reduce((a, b) => a + b, 0);
+    $('obj-n').textContent = '(' + nItems + ')';
+    const ult = Math.floor(u.ult || 0), U = G.SKILLS[H.ult];
     $('c-ult').disabled = !(can && ult >= 100);
     $('c-ult').classList.toggle('ready', ult >= 100);
-    $('ult-p').textContent = ult >= 100 ? 'PRÊT' : ult + '%';
+    $('ult-p').textContent = ult >= 100 ? 'PRÊT' : ult + ' %';
+    $('ult-n').textContent = ult >= 100 ? U.name : 'Ultime';
+    $('ult-s').textContent = ult >= 100 ? U.desc.replace('Ultime : ', '') : 'se charge en combattant';
     $('ult-f').style.height = Math.min(100, ult) + '%';
-    $('c-ult').title = G.SKILLS[H.ult].name;
   };
   // rafraîchit les barres pendant les animations
   setInterval(() => { if (G.Combat.active && G.mode === 'combat') UI.combatRefresh(); }, 250);

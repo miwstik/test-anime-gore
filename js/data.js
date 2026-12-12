@@ -8,19 +8,19 @@
   // size = hauteur visuelle à l'écran (unités monde) ; les sprites sont mis à l'échelle dessus.
   G.HEROES = {
     kai: {
-      name: 'Kai', role: 'Lame des ombres', color: '#b06cff', size: 84,
+      name: 'Kai', role: 'Lame des ombres', color: '#b06cff', size: 64,
       base: { hp: 180, mp: 60, atk: 24, mag: 12, def: 8, spd: 13, crit: 0.16 },
       anims: { idle: 'kai_idle', run: 'kai_run', attack: 'kai_attack', cast: 'kai_attack', ult: 'kai_skill', hurt: 'kai_hurt', down: 'kai_down' },
       skills: ['entaille', 'elan'], ult: 'lame', portrait: 'portrait_kai',
     },
     elena: {
-      name: 'Elena', role: 'Paladine', color: '#e3b45a', size: 81,
+      name: 'Elena', role: 'Paladine', color: '#e3b45a', size: 62,
       base: { hp: 245, mp: 45, atk: 21, mag: 9, def: 14, spd: 9, crit: 0.08 },
       anims: { idle: 'elena_idle', run: 'elena_walk', attack: 'elena_attack', cast: 'elena_attack', ult: 'elena_attack', hurt: 'elena_idle', down: 'elena_idle' },
       skills: ['fracas', 'egide'], ult: 'jugement', portrait: 'portrait_elena',
     },
     soren: {
-      name: 'Soren', role: 'Mage runique', color: '#4fe0e6', size: 81,
+      name: 'Soren', role: 'Mage runique', color: '#4fe0e6', size: 62,
       base: { hp: 140, mp: 95, atk: 11, mag: 27, def: 6, spd: 11, crit: 0.10 },
       anims: { idle: 'soren_idle', run: 'soren_run', attack: 'soren_cast', cast: 'soren_cast', ult: 'soren_cast', hurt: 'soren_idle', down: 'soren_idle' },
       skills: ['runes', 'sceau'], ult: 'corbeau', portrait: 'portrait_soren',
@@ -43,14 +43,14 @@
   // kind: phys | mag | heal | buff
   G.SKILLS = {
     attack:   { name: 'Attaque', kind: 'phys', target: 'enemy', mult: 1.0, mp: 0, anim: 'attack', fx: 'slash' },
-    entaille: { name: 'Entaille Ombre', kind: 'phys', target: 'enemy', mult: 1.35, mp: 14, anim: 'attack', fx: 'shadow', status: { bleed: 3 }, chance: 0.9, icon: 'icon_entaille', desc: 'Frappe + saignement' },
-    elan:     { name: 'Élan Spectral', kind: 'phys', target: 'random', hits: 3, mult: 0.62, mp: 24, anim: 'attack', fx: 'spectral', icon: 'icon_elan', desc: '3 coups rapides' },
+    entaille: { name: 'Entaille Ombre', kind: 'phys', target: 'enemy', mult: 1.35, mp: 14, anim: 'attack', fx: 'shadow', status: { bleed: 3 }, chance: 0.9, icon: 'icon_entaille', desc: 'Frappe + saignement', tag: 'Saignement' },
+    elan:     { name: 'Élan Spectral', kind: 'phys', target: 'random', hits: 3, mult: 0.62, mp: 24, anim: 'attack', fx: 'spectral', icon: 'icon_elan', desc: '3 coups rapides', tag: '3 coups' },
     lame:     { name: 'Lame Fantôme', kind: 'phys', target: 'enemies', mult: 2.1, mp: 0, anim: 'ult', fx: 'phantom', critBonus: 0.35, ult: true, desc: 'Ultime : tous les ennemis' },
-    fracas:   { name: 'Fracas Sacré', kind: 'phys', target: 'enemy', mult: 1.55, mp: 12, anim: 'attack', fx: 'holy', status: { stun: 1 }, chance: 0.35, desc: 'Lourd, peut étourdir' },
-    egide:    { name: 'Égide', kind: 'buff', target: 'allies', mp: 18, anim: 'cast', fx: 'shield', status: { shield: 2 }, desc: 'Équipe : -40 % dégâts' },
+    fracas:   { name: 'Fracas Sacré', kind: 'phys', target: 'enemy', mult: 1.55, mp: 12, anim: 'attack', fx: 'holy', status: { stun: 1 }, chance: 0.35, desc: 'Lourd, peut étourdir', tag: 'Étourdit' },
+    egide:    { name: 'Égide', kind: 'buff', target: 'allies', mp: 18, anim: 'cast', fx: 'shield', status: { shield: 2 }, desc: 'Équipe : -40 % dégâts', tag: 'Protège tous' },
     jugement: { name: 'Jugement Solaire', kind: 'phys', target: 'enemies', mult: 1.6, mp: 0, anim: 'ult', fx: 'holy', healAll: 0.18, ult: true, desc: 'Ultime : dégâts + soin' },
-    runes:    { name: 'Invocation Runique', kind: 'mag', target: 'enemies', mult: 1.05, mp: 20, anim: 'cast', fx: 'rune', desc: 'Magie sur tous' },
-    sceau:    { name: 'Sceau de Guérison', kind: 'heal', target: 'allies', mult: 0.24, mp: 26, anim: 'cast', fx: 'heal', cleanse: true, desc: 'Soin + purge' },
+    runes:    { name: 'Invocation Runique', kind: 'mag', target: 'enemies', mult: 1.05, mp: 20, anim: 'cast', fx: 'rune', desc: 'Magie sur tous', tag: 'Tous ennemis' },
+    sceau:    { name: 'Sceau de Guérison', kind: 'heal', target: 'allies', mult: 0.24, mp: 26, anim: 'cast', fx: 'heal', cleanse: true, desc: 'Soin + purge', tag: 'Soigne tous' },
     corbeau:  { name: 'Corbeau des Ombres', kind: 'mag', target: 'random', hits: 5, mult: 0.75, mp: 0, anim: 'ult', fx: 'raven', revive: 0.35, ult: true, desc: 'Ultime : 5 piqués + réanimation' },
     defend:   { name: 'Défense', kind: 'buff', target: 'self', mp: 0, anim: 'idle', fx: 'guard', status: { guard: 1 } },
   };
@@ -59,28 +59,28 @@
   // facing de la planche résolu par le chargeur ; size = hauteur visuelle.
   G.ENEMIES = {
     hound: {
-      name: 'Chien des Enfers', size: 60, portrait: 'portrait_hound',
+      name: 'Chien des Enfers', size: 46, portrait: 'portrait_hound',
       base: { hp: 72, atk: 16, mag: 6, def: 4, spd: 14, crit: 0.1 }, xp: 14, gold: [4, 9],
       anims: { idle: 'hound_idle', run: 'hound_run', attack: 'hound_attack', death: 'hound_death' },
       moves: [{ name: 'Morsure', kind: 'phys', target: 'enemy', mult: 1.0, status: { bleed: 2 }, chance: 0.35, w: 3 }, { name: 'Curée', kind: 'phys', target: 'enemy', mult: 1.3, w: 1 }],
       tint: '#7a3bd1',
     },
     hoplite: {
-      name: 'Hoplite Déchu', size: 100,
+      name: 'Hoplite Déchu', size: 78,
       base: { hp: 115, atk: 18, mag: 4, def: 11, spd: 8, crit: 0.08 }, xp: 18, gold: [6, 12],
       anims: { idle: 'hoplite_idle', run: 'hoplite_walk', attack: 'hoplite_attack', death: 'hoplite_death' },
       moves: [{ name: 'Estoc', kind: 'phys', target: 'enemy', mult: 1.2, w: 3 }, { name: 'Phalange', kind: 'buff', target: 'self', status: { guard: 2 }, w: 1 }],
       tint: '#d4a43a',
     },
     gorgon: {
-      name: 'Gorgone des Abysses', size: 98,
+      name: 'Gorgone des Abysses', size: 76,
       base: { hp: 96, atk: 10, mag: 23, def: 6, spd: 10, crit: 0.1 }, xp: 26, gold: [10, 18],
       anims: { idle: 'gorgon_idle', run: 'gorgon_move', attack: 'gorgon_attack', death: 'gorgon_death' },
       moves: [{ name: 'Souffle de Pierre', kind: 'mag', target: 'enemy', mult: 1.15, status: { stun: 1 }, chance: 0.3, w: 2, fx: 'beam' }, { name: 'Regard', kind: 'mag', target: 'enemies', mult: 0.6, w: 1, fx: 'beam' }],
       tint: '#47c7d8',
     },
     minotaur: {
-      name: "Minotaure de l'Ombre", size: 114,
+      name: "Minotaure de l'Ombre", size: 88,
       base: { hp: 210, atk: 28, mag: 4, def: 12, spd: 7, crit: 0.12 }, xp: 42, gold: [16, 28],
       anims: { idle: 'minotaur_idle', run: 'minotaur_run', attack: 'minotaur_attack', death: 'minotaur_death' },
       moves: [{ name: 'Fracas', kind: 'phys', target: 'enemies', mult: 0.75, w: 2 }, { name: 'Charge', kind: 'phys', target: 'enemy', mult: 1.55, status: { bleed: 2 }, chance: 0.5, w: 2 }],
@@ -88,25 +88,25 @@
     },
     // ---- Boss ----
     cerberus: {
-      name: "Cerbère de l'Enfer", size: 160, boss: true,
+      name: "Cerbère de l'Enfer", size: 124, boss: true,
       base: { hp: 980, atk: 25, mag: 23, def: 10, spd: 12, crit: 0.12 }, xp: 260, gold: [120, 160],
       anims: { idle: 'cerberus_idle', run: 'cerberus_move', attack: 'cerberus_attack', special: 'cerberus_special', death: 'cerberus_death' },
       moves: [{ name: 'Triple Morsure', kind: 'phys', target: 'random', hits: 3, mult: 0.6, status: { bleed: 2 }, chance: 0.4, w: 3 }, { name: "Souffle d'Ombre", kind: 'mag', target: 'enemies', mult: 0.9, status: { poison: 3 }, chance: 0.6, w: 2, anim: 'special', fx: 'breath' }],
     },
     titan: {
-      name: "Titan de l'Ombre", size: 188, boss: true,
+      name: "Titan de l'Ombre", size: 146, boss: true,
       base: { hp: 1550, atk: 37, mag: 12, def: 18, spd: 7, crit: 0.1 }, xp: 420, gold: [200, 260],
       anims: { idle: 'titan_idle', run: 'titan_move', attack: 'titan_attack', special: 'titan_special', death: 'titan_death' },
       moves: [{ name: "Fracas de l'Épée", kind: 'phys', target: 'enemy', mult: 1.75, w: 3 }, { name: "Séisme d'Ombre", kind: 'phys', target: 'enemies', mult: 0.85, status: { stun: 1 }, chance: 0.3, w: 2, anim: 'special', fx: 'quake' }],
     },
     lich: {
-      name: 'Souverain des Morts', size: 160, boss: true,
+      name: 'Souverain des Morts', size: 126, boss: true,
       base: { hp: 1400, atk: 20, mag: 34, def: 10, spd: 11, crit: 0.1 }, xp: 560, gold: [260, 320],
       anims: { idle: 'lich_idle', run: 'lich_move', attack: 'lich_attack', special: 'lich_special', death: 'lich_death' },
       moves: [{ name: "Entaille de l'Âme", kind: 'mag', target: 'enemy', mult: 1.3, drain: 0.5, w: 3 }, { name: 'Nécromancie', kind: 'mag', target: 'enemies', mult: 0.8, status: { poison: 3 }, chance: 0.5, w: 2, anim: 'special', fx: 'necro' }],
     },
     centaur: {
-      name: "Général Centaure", size: 178, boss: true,
+      name: "Général Centaure", size: 138, boss: true,
       base: { hp: 1850, atk: 36, mag: 10, def: 16, spd: 13, crit: 0.14 }, xp: 720, gold: [320, 400],
       anims: { idle: 'centaur_idle', run: 'centaur_move', attack: 'centaur_attack', death: 'centaur_death' },
       moves: [{ name: 'Balayage de Hallebarde', kind: 'phys', target: 'enemies', mult: 0.95, status: { bleed: 2 }, chance: 0.35, w: 2 }, { name: 'Charge du Général', kind: 'phys', target: 'enemy', mult: 1.7, w: 3 }],

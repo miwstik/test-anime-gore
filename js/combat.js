@@ -29,9 +29,9 @@
     const r = C.map.arena, c = G.iso(r.cx, r.cy), t = G.unIso(c.x + ox, c.y + oy);
     u.x = u.hx = t.x; u.y = u.hy = t.y;
   }
-  const HERO_POS = { kai: [-60, 40], elena: [-150, 62], soren: [-170, -14] };
-  const FOE_POS = [[95, -40], [170, 20], [30, -96]];
-  const BOSS_POS = [105, -62];
+  const HERO_POS = { kai: [-50, 34], elena: [-124, 56], soren: [-140, -8] };
+  const FOE_POS = [[80, -34], [146, 14], [24, -82]];
+  const BOSS_POS = [92, -50];
 
   C.start = function (enc, info) {
     C.active = true; C.over = false; C.speed = G.state.speed2x ? 2 : 1; C.auto = !!G.state.auto; C.paused = false;
@@ -372,7 +372,7 @@
     if (kind === 'necro') for (const t of tg) C.fx.push({ k: 'circle', x: t.x, y: t.y, t: 0, d: 0.9, color: '#7a2dff' });
   }
   async function ravenDive(t) {
-    C.raven = { x: t.x - 2.5, y: t.y + 0.5, z: 180, tx: t.x, ty: t.y, t: 0 };
+    C.raven = { x: t.x - 2.5, y: t.y + 0.5, z: 150, tx: t.x, ty: t.y, t: 0 };
     await G.sleep(220); C.raven = null;
   }
 
@@ -411,7 +411,7 @@
       x: u.x, y: u.y,
       draw(ctx, sx, sy) {
         const kx = u.knock ? Math.sin(u.knock * 30) * 4 * u.knock : 0;
-        if (!(u.dead && u.side === 'foe' && u.anim.t > 2.5)) G.shadow(ctx, sx, sy, u.boss ? 70 : u.side === 'hero' ? 15 : u.size * 0.24);
+        if (!(u.dead && u.side === 'foe' && u.anim.t > 2.5)) G.shadow(ctx, sx, sy, u.boss ? 52 : u.side === 'hero' ? 12 : u.size * 0.24);
         let frame = Math.floor(u.anim.t * u.anim.fps);
         const n = G.nFrames(u.anim.name);
         frame = u.anim.loop ? frame % n : Math.min(n - 1, frame);
@@ -425,7 +425,7 @@
         if (u.status.enrage && !u.dead) G.drawSprFlash(ctx, u.anim.name, frame, sx, sy, u.scale, u.face, '#ff2020', 0.18 + 0.08 * Math.sin(C.time * 8));
         // barre de vie des ennemis (hors boss : barre en haut de l'écran)
         if (u.side === 'foe' && !u.dead && !u.boss) {
-          const w = 54, y = sy - u.size - 14;
+          const w = 46, y = sy - u.size - 12;
           ctx.fillStyle = 'rgba(10,6,12,0.85)'; ctx.fillRect(sx - w / 2 - 1, y - 1, w + 2, 7);
           ctx.fillStyle = '#c0202a'; ctx.fillRect(sx - w / 2, y, w * (u.hp / u.maxhp), 5);
           ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(sx - w / 2, y, w * (u.hp / u.maxhp), 1.5);
@@ -464,7 +464,7 @@
     for (const f of C.fx) {
       const k = f.t / f.d;
       if (f.k === 'slash') {
-        const s = G.iso(f.x, f.y); const R = f.big ? 70 : 44;
+        const s = G.iso(f.x, f.y); const R = f.big ? 56 : 34;
         ctx.save(); ctx.translate(s.x, s.y - f.z); if (f.flip) ctx.scale(-1, 1); ctx.rotate(-0.6);
         ctx.shadowColor = f.color; ctx.shadowBlur = 18; ctx.strokeStyle = f.color; ctx.globalAlpha = 1 - k;
         for (let i = 0; i < 3; i++) { ctx.lineWidth = (f.big ? 9 : 5) - i * 2; ctx.beginPath(); ctx.arc(0, 0, R - i * 6, -1.9 + k * 0.6, 0.4 + k * 1.2); ctx.stroke(); }
@@ -479,7 +479,7 @@
         if (f.k === 'rune') { ctx.save(); ctx.globalAlpha = (1 - k) * 0.8; ctx.fillStyle = f.color; ctx.shadowColor = f.color; ctx.shadowBlur = 20; ctx.fillRect(s.x - 3, s.y - 120 * (1 - k * 0.3), 6, 120 * (1 - k * 0.3)); ctx.restore(); }
       } else if (f.k === 'shield' || f.k === 'guard') {
         const s = G.iso(f.u.x, f.u.y); ctx.save(); ctx.globalAlpha = (1 - k) * 0.8; ctx.strokeStyle = f.k === 'shield' ? '#ffd36b' : '#7fc8ff'; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 16; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.ellipse(s.x, s.y - 48, 34 + k * 8, 58 + k * 8, 0, 0, 7); ctx.stroke(); ctx.restore();
+        ctx.beginPath(); ctx.ellipse(s.x, s.y - 36, 26 + k * 6, 44 + k * 6, 0, 0, 7); ctx.stroke(); ctx.restore();
       } else if (f.k === 'beam') {
         const a = G.iso(f.a.x, f.a.y), b = G.iso(f.b.x, f.b.y); ctx.save(); ctx.globalAlpha = 1 - k; ctx.strokeStyle = f.color; ctx.shadowColor = f.color; ctx.shadowBlur = 20;
         ctx.lineWidth = 8 * (1 - k) + 2; ctx.beginPath(); ctx.moveTo(a.x, a.y - f.a.size * 0.8); ctx.lineTo(b.x, b.y - 50); ctx.stroke(); ctx.restore();
@@ -496,8 +496,8 @@
     if (C.raven) {
       const r = C.raven, k = Math.min(1, r.t / 0.22), x = G.lerp(r.x, r.tx, k), y = G.lerp(r.y, r.ty, k), s = G.iso(x, y), z = r.z * (1 - k) + 40;
       const nm = G.spr('raven_dive') ? 'raven_dive' : 'raven_idle';
-      G.drawSprFlash(ctx, nm, 1, s.x - 14, s.y - z + 6, 70 / G.sprH(nm), 'right', '#8f5bff', 0.5);
-      G.drawSpr(ctx, nm, Math.floor(k * 3), s.x, s.y - z, 70 / G.sprH(nm), 'right');
+      G.drawSprFlash(ctx, nm, 1, s.x - 14, s.y - z + 6, 52 / G.sprH(nm), 'right', '#8f5bff', 0.5);
+      G.drawSpr(ctx, nm, Math.floor(k * 3), s.x, s.y - z, 52 / G.sprH(nm), 'right');
     }
     // cible
     if (C.pending && C.target && !C.target.dead) {
