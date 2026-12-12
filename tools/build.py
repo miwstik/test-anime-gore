@@ -3,6 +3,9 @@ from PIL import Image
 from cut import load, clean, figure
 REPO='../assets/'  # lancer depuis tools/
 FH=250  # hauteur stockée de la silhouette (px)
+# La planche de repos dessine Asher plus trapu (tête et épaules plus larges) que la marche :
+# à hauteur égale il paraît plus gros. On le réduit pour aligner tête et carrure sur la marche.
+FIT={'idle':0.9}
 
 def cells_idle():
     a=clean(load('3.webp')); X=[(160,975),(1030,1830)]; Y=[(362,990),(1262,1895)]
@@ -22,7 +25,7 @@ sheets={'idle':cells_idle(), 'walk':{'s':cells_walk('4.webp'),'e':cells_walk('5.
 def sheet_scale(frames): return FH/np.median([height(c) for c in frames])
 anims={}
 for kind,dirs in sheets.items():
-    allf=[c for d in dirs.values() for c in d]; k=sheet_scale(allf); print(kind,'scale',k,[height(c) for c in allf])
+    allf=[c for d in dirs.values() for c in d]; k=sheet_scale(allf)*FIT.get(kind,1); print(kind,'scale',k,[height(c) for c in allf])
     for d,frames in dirs.items():
         sm=[]
         for c in frames:
