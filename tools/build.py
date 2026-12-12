@@ -3,7 +3,7 @@ from PIL import Image
 from cut import load, clean, figure
 REPO='../assets/'  # lancer depuis tools/
 FH=250  # hauteur stockée de la silhouette en marche (px)
-# Planches d'origine (art/asher/). Toutes au même format :
+# Planches d'origine (art/asher/planches/). Toutes au même format :
 # 4 cases côte à côte, Asher dessiné à la même échelle d'une planche à l'autre.
 SRC_IDLE='idle.webp'                      # repos : S, E, O, N
 SRC_WALK={d:f'walk_{d}.webp' for d in 'sewn'}  # marche, 4 images par direction
@@ -78,3 +78,24 @@ j=json.load(open(REPO+'actors.json')); j['images']['h0']='asher_0.webp'; j['spri
 json.dump(j,open(REPO+'actors.json','w'),separators=(',',':'))
 print(atlas.shape, {k:(v['ax'],v['ay'],len(v['frames'])) for k,v in sprites.items()})
 bg=Image.new('RGBA',(maxw,H),(30,24,40,255)); bg.alpha_composite(Image.fromarray(atlas,'RGBA')); bg.convert('RGB').save('atlas_prev.png')
+
+# ---- export des découpes (art/asher/decoupes/) : hd = pleine résolution, jeu = taille du jeu ----
+import os, shutil
+NAMES={'idle':'repos','walk':'marche','attack':'attaque','ult':'ultime'}
+DIRS={'s':'sud','e':'est','w':'ouest','n':'nord'}
+OUT='../art/asher/decoupes/'
+shutil.rmtree(OUT, ignore_errors=True)
+for kind,dirs in sheets.items():
+    for d,frames in dirs.items():
+        al=np.zeros(frames[0].shape[:2],bool)
+        for c in frames: al|=c[...,3]>8
+        ys,xs=np.where(al); m=8
+        y0,y1,x0,x1=max(0,ys.min()-m),ys.max()+m+1,max(0,xs.min()-m),xs.max()+m+1
+        base=f'{NAMES[kind]}_{DIRS[d]}'
+        for i,c in enumerate(frames):
+            suf=f'_{i+1}' if len(frames)>1 else ''
+            os.makedirs(OUT+'hd',exist_ok=True); os.makedirs(OUT+'jeu',exist_ok=True)
+            Image.fromarray(c[y0:y1,x0:x1].astype(np.uint8),'RGBA').save(OUT+f'hd/{base}{suf}.png',optimize=True)
+            Image.fromarray(anims[f'asher_{kind}_{d}']['crops'][i],'RGBA').save(OUT+f'jeu/{base}{suf}.png',optimize=True)
+Image.fromarray(anims['portrait_asher']['crops'][0],'RGBA').save(OUT+'portrait.png',optimize=True)
+print('export', sum(len(f) for _,_,f in os.walk(OUT)), 'images')

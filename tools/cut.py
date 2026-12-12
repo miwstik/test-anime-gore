@@ -2,7 +2,7 @@
 import numpy as np, json, sys
 from PIL import Image
 from scipy import ndimage as ndi
-SRC='../art/asher/'  # planches d'origine d'Asher (versionnées)
+SRC='../art/asher/planches/'  # planches d'origine d'Asher
 
 def load(f): return np.asarray(Image.open(SRC+f).convert('RGBA')).astype(np.int16)
 
