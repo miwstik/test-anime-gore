@@ -29,7 +29,7 @@
     const r = C.map.arena, c = G.iso(r.cx, r.cy), t = G.unIso(c.x + ox, c.y + oy);
     u.x = u.hx = t.x; u.y = u.hy = t.y;
   }
-  const HERO_POS = { kai: [-50, 34], elena: [-124, 56], soren: [-140, -8] };
+  const HERO_POS = { asher: [-50, 34], elena: [-124, 56], soren: [-140, -8] };
   const FOE_POS = [[80, -34], [146, 14], [24, -82]];
   const BOSS_POS = [92, -50];
 
@@ -55,11 +55,14 @@
   C.foes = () => C.units.filter((u) => u.side === 'foe' && !u.dead);
   const alive = (side) => C.units.filter((u) => u.side === side && !u.dead);
 
-  function setAnim(u, kind, loop) {
-    const names = u.def.anims;
-    let name = names[kind];
+  // dir (facultatif) : direction d'une planche directionnelle (héros avec dirAnims, ex. 'w' pour revenir en marchant).
+  function setAnim(u, kind, loop, dir) {
+    const names = u.def.anims, da = u.def.dirAnims;
+    let name = dir && da && da[kind] ? da[kind] + '_' + dir : names[kind];
+    // Animation manquante : on garde la pose de repos ; pour une action, une fente procédurale la remplace (voir draw).
+    const proc = (!name || !G.spr(name)) && (kind === 'attack' || kind === 'cast' || kind === 'ult');
     if (!name || !G.spr(name)) name = names.idle;
-    u.anim = { kind, name, t: 0, fps: FPS[kind] || 10, loop: loop === undefined ? kind === 'idle' || kind === 'run' : loop };
+    u.anim = { kind, name, t: 0, fps: FPS[kind] || 10, proc, dir: name.endsWith('_' + dir) ? dir : null, loop: loop === undefined ? kind === 'idle' || kind === 'run' : loop };
   }
   const animDur = (u) => (G.nFrames(u.anim.name) / u.anim.fps) * 1000;
 
@@ -215,7 +218,7 @@
     if (S.revive) for (const t of C.units.filter((x) => x.side === own && x.dead)) revive(t, S.revive);
     await G.sleep(dur * 0.45);
     // retour
-    if (melee) { setAnim(u, 'run'); await tween(u, u.hx, u.hy, 260); }
+    if (melee) { setAnim(u, 'run', undefined, 'w'); await tween(u, u.hx, u.hy, 260); }
     if (!u.dead) setAnim(u, 'idle');
   }
 
@@ -420,8 +423,21 @@
         if (u.dead && u.side === 'hero' && u.def.anims.down === u.def.anims.idle) {
           // pas d'animation de chute : silhouette affaissée
           ctx.save(); ctx.translate(sx, sy); ctx.scale(1, 0.55); G.drawSpr(ctx, u.anim.name, 0, 0, 0, u.scale, u.face, 0.45); ctx.restore();
-        } else if (!G.drawSpr(ctx, u.anim.name, frame, sx + kx, sy, u.scale, u.face, alpha)) G.drawFallback(ctx, sx, sy, u.size, u.side === 'hero' ? '#b06cff' : '#8a2b2b');
-        if (u.flash > 0) G.drawSprFlash(ctx, u.anim.name, frame, sx + kx, sy, u.scale, u.face, u.side === 'hero' ? '#ff3030' : '#ffffff', u.flash * 0.75);
+        } else {
+          // fente procédurale (pas encore d'animation d'attaque) : recul, détente vers l'avant, retour
+          let lx = 0, k = 1, sqx = 1, sqy = 1;
+          if (u.anim.proc) {
+            const p = Math.min(1, u.anim.t / 0.5), dirx = u.face === 'left' ? -1 : 1;
+            const lunge = p < 0.2 ? -p / 0.2 * 0.35 : p < 0.4 ? -0.35 + (p - 0.2) / 0.2 * 1.35 : 1 - (p - 0.4) / 0.6; // pic au moment de l'impact
+            lx = dirx * lunge * 10; k = lunge > 0 ? 1 + lunge * 0.07 : 1 + lunge * 0.12;
+            sqx = k; sqy = 2 - k;
+          }
+          const face = u.anim.dir ? null : u.face; // planche directionnelle : déjà orientée
+          ctx.save(); ctx.translate(sx + kx + lx, sy); ctx.scale(sqx, sqy);
+          if (!G.drawSpr(ctx, u.anim.name, frame, 0, 0, u.scale, face, alpha)) G.drawFallback(ctx, 0, 0, u.size, u.side === 'hero' ? u.def.color : '#8a2b2b');
+          if (u.flash > 0) G.drawSprFlash(ctx, u.anim.name, frame, 0, 0, u.scale, face, u.side === 'hero' ? '#ff3030' : '#ffffff', u.flash * 0.75);
+          ctx.restore();
+        }
         if (u.status.enrage && !u.dead) G.drawSprFlash(ctx, u.anim.name, frame, sx, sy, u.scale, u.face, '#ff2020', 0.18 + 0.08 * Math.sin(C.time * 8));
         // barre de vie des ennemis (hors boss : barre en haut de l'écran)
         if (u.side === 'foe' && !u.dead && !u.boss) {

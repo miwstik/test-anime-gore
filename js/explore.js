@@ -6,7 +6,7 @@
   E.init = function (map) {
     E.map = map;
     const s = map.spawn;
-    E.p = { x: s.x + 0.5, y: s.y + 0.5, face: 'right', moving: false, t: 0, dash: 0, dvx: 0, dvy: 0, ghosts: [], stepT: 0 };
+    E.p = { x: s.x + 0.5, y: s.y + 0.5, face: 'right', dir: 'e', moving: false, t: 0, dash: 0, dvx: 0, dvy: 0, ghosts: [], stepT: 0 };
     E.trail = [];
     for (let i = 0; i < 60; i++) { const tx = E.p.x - 0.045 * i, ty = E.p.y + 0.045 * i; E.trail.push({ x: G.isBlocked(map, Math.floor(tx), Math.floor(ty)) ? E.p.x : tx, y: G.isBlocked(map, Math.floor(tx), Math.floor(ty)) ? E.p.y : ty, face: 'right', moving: false }); }
     E.follow = [{ id: 'elena', x: E.p.x - 0.8, y: E.p.y + 0.4, face: 'right', moving: false }, { id: 'soren', x: E.p.x - 0.4, y: E.p.y + 0.9, face: 'right', moving: false }];
@@ -37,13 +37,23 @@
     if (dy && !blockedAt(o.x, o.y + dy)) o.y += dy;
   }
   const faceOf = (dx, dy, prev) => { const s = dx - dy; return Math.abs(s) < 0.001 ? prev : s > 0 ? 'right' : 'left'; };
+  // Direction écran sur 4 (s, e, n, w) pour les sprites directionnels, avec hystérésis
+  // pour ne pas clignoter entre profil et face sur les diagonales.
+  const dirOf = (dx, dy, prev) => {
+    const sx = dx - dy, sy = (dx + dy) * 0.5, ax = Math.abs(sx), ay = Math.abs(sy);
+    if (ax < 0.001 && ay < 0.001) return prev;
+    const wasSide = prev === 'e' || prev === 'w';
+    const side = wasSide ? ax > ay * 0.75 : ax > ay * 1.33;
+    return side ? (sx > 0 ? 'e' : 'w') : (sy > 0 ? 's' : 'n');
+  };
+  const DIR_VEC = { e: { x: 0.707, y: -0.707 }, w: { x: -0.707, y: 0.707 }, s: { x: 0.707, y: 0.707 }, n: { x: -0.707, y: -0.707 } };
 
   E.tryDash = function (dir) {
     const p = E.p, st = G.state;
     if (p.dash > 0) return;
     if (st.stamina < DASH_COST) { G.sfx('deny'); G.UI.toast('Endurance insuffisante'); return; }
     let v = dir;
-    if (!v || (Math.abs(v.x) < 0.01 && Math.abs(v.y) < 0.01)) { v = p.face === 'right' ? { x: 0.707, y: -0.707 } : { x: -0.707, y: 0.707 }; }
+    if (!v || (Math.abs(v.x) < 0.01 && Math.abs(v.y) < 0.01)) v = DIR_VEC[p.dir] || DIR_VEC.e;
     st.stamina -= DASH_COST; p.dash = DASH_T; p.dvx = v.x; p.dvy = v.y; G.sfx('dash');
   };
 
@@ -55,12 +65,12 @@
     // déplacement
     if (p.dash > 0) {
       p.dash -= dt; const sp = DASH_SPEED * dt; moveBody(p, p.dvx * sp, p.dvy * sp);
-      p.ghosts.push({ x: p.x, y: p.y, a: 0.5, face: p.face });
-      for (let i = 0; i < 2; i++) E.parts.push({ x: p.x, y: p.y, z: 4, vx: (Math.random() - 0.5) * 0.6, vy: (Math.random() - 0.5) * 0.6, vz: 10, life: 0.5, max: 0.5, c: '#b98cff', s: 2 });
+      p.ghosts.push({ x: p.x, y: p.y, a: 0.5, face: p.face, dir: p.dir });
+      for (let i = 0; i < 2; i++) E.parts.push({ x: p.x, y: p.y, z: 4, vx: (Math.random() - 0.5) * 0.6, vy: (Math.random() - 0.5) * 0.6, vz: 10, life: 0.5, max: 0.5, c: '#ff6a6a', s: 2 });
       p.moving = true;
     } else if (dir && (dir.x || dir.y)) {
       moveBody(p, dir.x * SPEED * dt, dir.y * SPEED * dt);
-      p.face = faceOf(dir.x, dir.y, p.face); p.moving = true;
+      p.face = faceOf(dir.x, dir.y, p.face); p.dir = dirOf(dir.x, dir.y, p.dir); p.moving = true;
       p.stepT -= dt; if (p.stepT <= 0) { p.stepT = 0.32; G.sfx('step'); }
     } else p.moving = false;
     for (const g of p.ghosts) g.a -= dt * 2.2;
@@ -130,15 +140,19 @@
   // ---------- rendu ----------
   function heroDrawable(id, o, isLead) {
     const h = G.HEROES[id];
-    const anim = o.moving ? h.anims.run : h.anims.idle;
+    // sprites directionnels (Asher) : on choisit la planche selon la direction, sinon gauche/droite + miroir
+    const da = h.dirAnims && o.dir ? h.dirAnims : null;
+    const runOf = (d) => (da ? da.run + '_' + d : h.anims.run);
+    const anim = da ? (o.moving ? da.run : da.idle) + '_' + o.dir : o.moving ? h.anims.run : h.anims.idle;
     const sc = h.size / G.sprH(h.anims.idle);
+    const face = da ? null : o.face; // une planche par direction : jamais de miroir
     return {
       x: o.x, y: o.y,
       draw(ctx, sx, sy) {
         G.shadow(ctx, sx, sy, 11);
-        if (isLead) for (const g of E.p.ghosts) { const s = G.iso(g.x, g.y); G.drawSprFlash(ctx, h.anims.run, 2, s.x, s.y, sc, g.face, '#a46bff', g.a); }
+        if (isLead) for (const g of E.p.ghosts) { const s = G.iso(g.x, g.y); G.drawSprFlash(ctx, runOf(g.dir), 2, s.x, s.y, sc, da ? null : g.face, '#ff3a48', g.a); }
         const t = isLead ? E.p.t : o.t || 0;
-        if (!G.drawSpr(ctx, anim, G.frameAt(anim, t * (o.moving ? 1.25 : 1)), sx, sy, sc, o.face)) G.drawFallback(ctx, sx, sy, h.size, h.color);
+        if (!G.drawSpr(ctx, anim, G.frameAt(anim, t * (o.moving ? 1.25 : 1)), sx, sy, sc, face)) G.drawFallback(ctx, sx, sy, h.size, h.color);
       },
     };
   }
@@ -179,7 +193,7 @@
 
   E.render = function (ctx, view) {
     const m = E.map, p = E.p;
-    const actors = [heroDrawable('kai', p, true), heroDrawable('elena', E.follow[0]), heroDrawable('soren', E.follow[1]), ravenDrawable()];
+    const actors = [heroDrawable('asher', p, true), heroDrawable('elena', E.follow[0]), heroDrawable('soren', E.follow[1]), ravenDrawable()];
     for (const e of m.enemies) actors.push(enemyDrawable(e));
     // particules (dessinées comme un acteur très en avant)
     actors.push({
@@ -197,7 +211,7 @@
   E.lights = function () {
     const p = E.p;
     const L = [{ x: p.x, y: p.y, r: 4.8, h: 40, i: 0.95, color: '#b48cff', gi: 0.07 }];
-    if (p.dash > 0) L.push({ x: p.x, y: p.y, r: 2, h: 30, color: '#a46bff', gi: 0.3 });
+    if (p.dash > 0) L.push({ x: p.x, y: p.y, r: 2, h: 30, color: '#ff3a48', gi: 0.3 });
     return L;
   };
 })(window.G);

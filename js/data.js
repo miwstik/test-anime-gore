@@ -7,11 +7,15 @@
   // ---- Héros ----
   // size = hauteur visuelle à l'écran (unités monde) ; les sprites sont mis à l'échelle dessus.
   G.HEROES = {
-    kai: {
-      name: 'Kai', role: 'Lame des ombres', color: '#b06cff', size: 64,
+    // Asher : planches HD en 4 directions (repos + marche). Les animations de combat
+    // absentes (attaque, compétence, ultime) sont simulées à partir du repos (voir combat.js).
+    asher: {
+      name: 'Asher', role: 'Lame écarlate', color: '#e2343f', size: 66,
       base: { hp: 180, mp: 60, atk: 24, mag: 12, def: 8, spd: 13, crit: 0.16 },
-      anims: { idle: 'kai_idle', run: 'kai_run', attack: 'kai_attack', cast: 'kai_attack', ult: 'kai_skill', hurt: 'kai_hurt', down: 'kai_down' },
-      skills: ['entaille', 'elan'], ult: 'lame', portrait: 'portrait_kai',
+      anims: { idle: 'asher_idle_e', run: 'asher_walk_e', hurt: 'asher_idle_e', down: 'asher_idle_e' },
+      // dirAnims : préfixe des sprites directionnels (_s, _e, _n, _w) utilisés en exploration
+      dirAnims: { idle: 'asher_idle', run: 'asher_walk' },
+      skills: ['entaille', 'elan'], ult: 'lame', portrait: 'portrait_asher',
     },
     elena: {
       name: 'Elena', role: 'Paladine', color: '#e3b45a', size: 62,
@@ -26,7 +30,7 @@
       skills: ['runes', 'sceau'], ult: 'corbeau', portrait: 'portrait_soren',
     },
   };
-  G.PARTY_ORDER = ['kai', 'elena', 'soren'];
+  G.PARTY_ORDER = ['asher', 'elena', 'soren'];
   G.statAt = (base, lvl) => ({
     hp: Math.round(base.hp * (1 + 0.13 * (lvl - 1))),
     mp: Math.round(base.mp * (1 + 0.08 * (lvl - 1))),

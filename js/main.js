@@ -127,7 +127,7 @@
           "« Trois têtes pour garder la porte, trois étages pour l'atteindre. Celui qui tue le chien du seuil entend le Titan s'éveiller. »",
           "« Les hoplites ne savent pas qu'ils sont morts. Ils montent encore la garde pour une cité tombée il y a mille ans. »",
           "« La Gorgone ne pétrifie que ceux qui hésitent. Frappe vite, ou deviens statue parmi les statues. »",
-          "« Kai porte une lame qui boit l'ombre. Chaque entaille ouvre une plaie qui ne se referme pas. »",
+          "« Asher porte une lame qui boit le sang. Chaque entaille ouvre une plaie qui ne se referme pas. »",
           "« Le Souverain des Morts appelle ses chiens quand il saigne. Ne lui laisse pas le temps de siffler. »",
         ];
         G.UI.dialog('Grimoire', lore[(m.seed + p.idx) % lore.length]); return;
@@ -309,6 +309,7 @@
     const s = G.store.get(SAVE);
     const base = G.newState();
     G.state = Object.assign(base, s || {}); G.setSound(G.state.sound !== false);
+    const hs = G.state.heroes; if (hs.kai) { if (!hs.asher) hs.asher = hs.kai; delete hs.kai; } // ancienne sauvegarde : Kai -> Asher
     camInit = false; G.loadFloor(); G.mode = 'explore'; G.UI.showHud(true); G.UI.banner('Étage ' + G.state.floor);
   };
   G.toTitle = function () {
