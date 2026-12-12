@@ -31,7 +31,7 @@
   }
   const HERO_POS = { kai: [-60, 40], elena: [-150, 62], soren: [-170, -14] };
   const FOE_POS = [[95, -40], [170, 20], [30, -96]];
-  const BOSS_POS = [135, -52];
+  const BOSS_POS = [105, -62];
 
   C.start = function (enc, info) {
     C.active = true; C.over = false; C.speed = G.state.speed2x ? 2 : 1; C.auto = !!G.state.auto; C.paused = false;
