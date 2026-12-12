@@ -59,28 +59,28 @@
   // facing de la planche résolu par le chargeur ; size = hauteur visuelle.
   G.ENEMIES = {
     hound: {
-      name: 'Chien des Enfers', size: 66, portrait: 'portrait_hound',
+      name: 'Chien des Enfers', size: 74, portrait: 'portrait_hound',
       base: { hp: 72, atk: 16, mag: 6, def: 4, spd: 14, crit: 0.1 }, xp: 14, gold: [4, 9],
       anims: { idle: 'hound_idle', run: 'hound_run', attack: 'hound_attack', death: 'hound_death' },
       moves: [{ name: 'Morsure', kind: 'phys', target: 'enemy', mult: 1.0, status: { bleed: 2 }, chance: 0.35, w: 3 }, { name: 'Curée', kind: 'phys', target: 'enemy', mult: 1.3, w: 1 }],
       tint: '#7a3bd1',
     },
     hoplite: {
-      name: 'Hoplite Déchu', size: 104,
+      name: 'Hoplite Déchu', size: 124,
       base: { hp: 115, atk: 18, mag: 4, def: 11, spd: 8, crit: 0.08 }, xp: 18, gold: [6, 12],
       anims: { idle: 'hoplite_idle', run: 'hoplite_walk', attack: 'hoplite_attack', death: 'hoplite_death' },
       moves: [{ name: 'Estoc', kind: 'phys', target: 'enemy', mult: 1.2, w: 3 }, { name: 'Phalange', kind: 'buff', target: 'self', status: { guard: 2 }, w: 1 }],
       tint: '#d4a43a',
     },
     gorgon: {
-      name: 'Gorgone des Abysses', size: 104,
+      name: 'Gorgone des Abysses', size: 122,
       base: { hp: 96, atk: 10, mag: 23, def: 6, spd: 10, crit: 0.1 }, xp: 26, gold: [10, 18],
       anims: { idle: 'gorgon_idle', run: 'gorgon_move', attack: 'gorgon_attack', death: 'gorgon_death' },
       moves: [{ name: 'Souffle de Pierre', kind: 'mag', target: 'enemy', mult: 1.15, status: { stun: 1 }, chance: 0.3, w: 2, fx: 'beam' }, { name: 'Regard', kind: 'mag', target: 'enemies', mult: 0.6, w: 1, fx: 'beam' }],
       tint: '#47c7d8',
     },
     minotaur: {
-      name: "Minotaure de l'Ombre", size: 118,
+      name: "Minotaure de l'Ombre", size: 142,
       base: { hp: 210, atk: 28, mag: 4, def: 12, spd: 7, crit: 0.12 }, xp: 42, gold: [16, 28],
       anims: { idle: 'minotaur_idle', run: 'minotaur_run', attack: 'minotaur_attack', death: 'minotaur_death' },
       moves: [{ name: 'Fracas', kind: 'phys', target: 'enemies', mult: 0.75, w: 2 }, { name: 'Charge', kind: 'phys', target: 'enemy', mult: 1.55, status: { bleed: 2 }, chance: 0.5, w: 2 }],
@@ -94,19 +94,19 @@
       moves: [{ name: 'Triple Morsure', kind: 'phys', target: 'random', hits: 3, mult: 0.6, status: { bleed: 2 }, chance: 0.4, w: 3 }, { name: "Souffle d'Ombre", kind: 'mag', target: 'enemies', mult: 0.9, status: { poison: 3 }, chance: 0.6, w: 2, anim: 'special', fx: 'breath' }],
     },
     titan: {
-      name: "Titan de l'Ombre", size: 200, boss: true,
+      name: "Titan de l'Ombre", size: 225, boss: true,
       base: { hp: 1550, atk: 37, mag: 12, def: 18, spd: 7, crit: 0.1 }, xp: 420, gold: [200, 260],
       anims: { idle: 'titan_idle', run: 'titan_move', attack: 'titan_attack', special: 'titan_special', death: 'titan_death' },
       moves: [{ name: "Fracas de l'Épée", kind: 'phys', target: 'enemy', mult: 1.75, w: 3 }, { name: "Séisme d'Ombre", kind: 'phys', target: 'enemies', mult: 0.85, status: { stun: 1 }, chance: 0.3, w: 2, anim: 'special', fx: 'quake' }],
     },
     lich: {
-      name: 'Souverain des Morts', size: 170, boss: true,
+      name: 'Souverain des Morts', size: 190, boss: true,
       base: { hp: 1400, atk: 20, mag: 34, def: 10, spd: 11, crit: 0.1 }, xp: 560, gold: [260, 320],
       anims: { idle: 'lich_idle', run: 'lich_move', attack: 'lich_attack', special: 'lich_special', death: 'lich_death' },
       moves: [{ name: "Entaille de l'Âme", kind: 'mag', target: 'enemy', mult: 1.3, drain: 0.5, w: 3 }, { name: 'Nécromancie', kind: 'mag', target: 'enemies', mult: 0.8, status: { poison: 3 }, chance: 0.5, w: 2, anim: 'special', fx: 'necro' }],
     },
     centaur: {
-      name: "Général Centaure", size: 190, boss: true,
+      name: "Général Centaure", size: 212, boss: true,
       base: { hp: 1850, atk: 36, mag: 10, def: 16, spd: 13, crit: 0.14 }, xp: 720, gold: [320, 400],
       anims: { idle: 'centaur_idle', run: 'centaur_move', attack: 'centaur_attack', death: 'centaur_death' },
       moves: [{ name: 'Balayage de Hallebarde', kind: 'phys', target: 'enemies', mult: 0.95, status: { bleed: 2 }, chance: 0.35, w: 2 }, { name: 'Charge du Général', kind: 'phys', target: 'enemy', mult: 1.7, w: 3 }],

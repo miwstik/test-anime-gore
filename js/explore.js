@@ -8,7 +8,7 @@
     const s = map.spawn;
     E.p = { x: s.x + 0.5, y: s.y + 0.5, face: 'right', moving: false, t: 0, dash: 0, dvx: 0, dvy: 0, ghosts: [], stepT: 0 };
     E.trail = [];
-    for (let i = 0; i < 60; i++) E.trail.push({ x: E.p.x - 0.02 * i, y: E.p.y + 0.02 * i, face: 'right', moving: false });
+    for (let i = 0; i < 60; i++) { const tx = E.p.x - 0.045 * i, ty = E.p.y + 0.045 * i; E.trail.push({ x: G.isBlocked(map, Math.floor(tx), Math.floor(ty)) ? E.p.x : tx, y: G.isBlocked(map, Math.floor(tx), Math.floor(ty)) ? E.p.y : ty, face: 'right', moving: false }); }
     E.follow = [{ id: 'elena', x: E.p.x - 0.8, y: E.p.y + 0.4, face: 'right', moving: false }, { id: 'soren', x: E.p.x - 0.4, y: E.p.y + 0.9, face: 'right', moving: false }];
     E.raven = { a: 0 };
     E.parts = [];
