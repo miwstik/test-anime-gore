@@ -135,7 +135,7 @@
     return {
       x: o.x, y: o.y,
       draw(ctx, sx, sy) {
-        G.shadow(ctx, sx, sy, 17);
+        G.shadow(ctx, sx, sy, 14);
         if (isLead) for (const g of E.p.ghosts) { const s = G.iso(g.x, g.y); G.drawSprFlash(ctx, h.anims.run, 2, s.x, s.y, sc, g.face, '#a46bff', g.a); }
         const t = isLead ? E.p.t : o.t || 0;
         if (!G.drawSpr(ctx, anim, G.frameAt(anim, t * (o.moving ? 1.25 : 1)), sx, sy, sc, o.face)) G.drawFallback(ctx, sx, sy, h.size, h.color);
@@ -164,13 +164,13 @@
   function ravenDrawable() {
     const p = E.p, a = E.raven.a;
     const x = p.x - 0.55 + Math.cos(a * 1.1) * 0.45, y = p.y - 0.2 + Math.sin(a * 1.1) * 0.45;
-    const z = 108 + Math.sin(a * 3) * 7;
+    const z = 90 + Math.sin(a * 3) * 6;
     return {
       x, y,
       draw(ctx, sx, sy) {
         const nm = 'raven_idle', n = G.nFrames(nm);
         const f = n > 1 ? 1 + (Math.floor(a * 10) % (n - 1)) : 0;
-        const sc = 34 / G.sprH(nm);
+        const sc = 28 / G.sprH(nm);
         ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(sx, sy, 8, 3, 0, 0, 7); ctx.fill(); ctx.restore();
         G.drawSpr(ctx, nm, f, sx, sy - z, sc, Math.cos(a * 1.3) < 0 ? 'left' : 'right');
       },

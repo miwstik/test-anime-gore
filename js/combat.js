@@ -411,7 +411,7 @@
       x: u.x, y: u.y,
       draw(ctx, sx, sy) {
         const kx = u.knock ? Math.sin(u.knock * 30) * 4 * u.knock : 0;
-        if (!(u.dead && u.side === 'foe' && u.anim.t > 2.5)) G.shadow(ctx, sx, sy, u.boss ? 70 : u.side === 'hero' ? 18 : u.size * 0.24);
+        if (!(u.dead && u.side === 'foe' && u.anim.t > 2.5)) G.shadow(ctx, sx, sy, u.boss ? 70 : u.side === 'hero' ? 15 : u.size * 0.24);
         let frame = Math.floor(u.anim.t * u.anim.fps);
         const n = G.nFrames(u.anim.name);
         frame = u.anim.loop ? frame % n : Math.min(n - 1, frame);
