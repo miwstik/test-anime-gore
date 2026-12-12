@@ -7,11 +7,12 @@ FH=250  # hauteur stockée de la silhouette en marche (px)
 # 4 cases côte à côte, Asher dessiné à la même échelle d'une planche à l'autre.
 SRC_IDLE='9.webp'                       # repos : S, E, O, N
 SRC_WALK={'s':'4.webp','e':'5.webp','w':'8.webp','n':'7.webp'}  # marche, 4 images par direction
+SRC_ATTACK='10.webp'                    # attaque, profil droit (combat)
 
 def cells(f):
-    a=clean(load(f)); out=[]
+    P=200; a=np.pad(clean(load(f)),((0,0),(P,P),(0,0))); out=[]  # marge : aucune fenêtre rognée (alignement conservé)
     for x0 in (48,536,1032,1528):
-        out.append(figure(a,max(0,x0-45),600,min(2000,x0+423+45),1435))
+        x0+=P; out.append(figure(a,x0-150,600,x0+423+150,1435,own=(x0-33,x0+423+33)))
     return out
 
 def height(c):
@@ -19,7 +20,8 @@ def height(c):
 
 idle=cells(SRC_IDLE)
 sheets={'idle':{'s':[idle[0]],'e':[idle[1]],'w':[idle[2]],'n':[idle[3]]},
-        'walk':{d:cells(f) for d,f in SRC_WALK.items()}}
+        'walk':{d:cells(f) for d,f in SRC_WALK.items()},
+        'attack':{'e':cells(SRC_ATTACK)}}
 # une seule échelle pour toutes les planches (calée sur la marche) : les tailles relatives
 # dessinées dans les planches sont conservées
 K=FH/np.median([height(c) for d in sheets['walk'].values() for c in d])

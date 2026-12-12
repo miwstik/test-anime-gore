@@ -40,17 +40,25 @@ def clean(a):
                 t=(y-t_)/(b_-t_); a[y,x0:x1]=T*(1-t)+B*t
     return np.round(a).astype(np.int16)
 
-def figure(a, x0,y0,x1,y1):
+def figure(a, x0,y0,x1,y1, own=None):
+    """Silhouette d'une case. own=(xa,xb) : colonnes (absolues) qui appartiennent à cette case ;
+    une pièce dont le centre tombe hors de cette bande appartient à la case voisine
+    (fenêtre élargie pour ne pas couper une épée ou un halo qui déborde)."""
     c=a[y0:y1,x0:x1].copy()
     al=c[...,3]; solid=al>40
     lab,n=ndi.label(solid, structure=np.ones((3,3)))
     if n==0: return None
-    sizes=ndi.sum(solid,lab,range(1,n+1)); big=int(np.argmax(sizes))+1
+    sizes=ndi.sum(solid,lab,range(1,n+1))
+    if own:
+        cx=np.array(ndi.center_of_mass(solid,lab,range(1,n+1)))[:,1]+x0
+        mine=(cx>=own[0])&(cx<=own[1]); sizes=np.where(mine,sizes,0)
+    else: mine=np.ones(n,bool)
+    big=int(np.argmax(sizes))+1
     ys,xs=np.where(lab==big); bx0,bx1,by0,by1=xs.min(),xs.max(),ys.min(),ys.max()
     keep=lab==big
     rgb=c[...,:3]
     for i in range(1,n+1):
-        if i==big: continue
+        if i==big or not mine[i-1]: continue
         yy,xx=np.where(lab==i)
         if xx.min()<bx0-50 or xx.max()>bx1+50 or yy.min()<by0-50 or yy.max()>by1+50: continue
         px=rgb[yy,xx]; sat=(px.max(-1)-px.min(-1)).mean()
