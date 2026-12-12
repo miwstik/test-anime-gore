@@ -3,12 +3,12 @@ from PIL import Image
 from cut import load, clean, figure
 REPO='../assets/'  # lancer depuis tools/
 FH=250  # hauteur stockée de la silhouette en marche (px)
-# Planches d'origine (dans tools/source/, non versionnées). Toutes au même format :
+# Planches d'origine (art/asher/). Toutes au même format :
 # 4 cases côte à côte, Asher dessiné à la même échelle d'une planche à l'autre.
-SRC_IDLE='9.webp'                       # repos : S, E, O, N
-SRC_WALK={'s':'4.webp','e':'5.webp','w':'8.webp','n':'7.webp'}  # marche, 4 images par direction
-SRC_ATTACK='11.webp'                    # attaque, profil droit (combat)
-SRC_ULT='12.webp'                       # ultime, profil droit (combat)
+SRC_IDLE='idle.webp'                      # repos : S, E, O, N
+SRC_WALK={d:f'walk_{d}.webp' for d in 'sewn'}  # marche, 4 images par direction
+SRC_ATTACK='attack_e.webp'                   # attaque, profil droit (combat)
+SRC_ULT='ult_e.webp'                      # ultime, profil droit (combat)
 
 def cells(f):
     P=400; a=np.pad(clean(load(f)),((0,0),(P,P),(0,0))); out=[]  # marge : aucune fenêtre rognée (alignement conservé)

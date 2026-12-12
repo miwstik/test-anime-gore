@@ -136,6 +136,6 @@ Si une case est ratée, demande la correction sur cette case seulement, une modi
 
 ## 5. Intégration (côté code)
 
-Les planches sources vont dans `tools/source/` (non versionné). Ensuite, depuis le dossier `tools/`, on lance `python3 build.py`. Le script refait `assets/asher_0.webp` et les entrées `asher_*` de `assets/actors.json`, toujours à l'échelle de la marche.
+Les planches sources sont dans `art/asher/` (une planche par animation : `idle`, `walk_s/e/w/n`, `attack_e`, `ult_e`…). Ensuite, depuis le dossier `tools/`, on lance `python3 build.py`. Le script refait `assets/asher_0.webp` et les entrées `asher_*` de `assets/actors.json`, toujours à l'échelle de la marche.
 
 Pour une nouvelle animation de combat, il suffit d'ajouter sa planche dans `build.py`, puis son nom dans `anims` d'Asher (`js/data.js`) : `attack`, `ult`, `hurt` ou `down`. La fente provisoire disparaît alors d'elle-même.

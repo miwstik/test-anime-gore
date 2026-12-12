@@ -2,7 +2,7 @@
 import numpy as np, json, sys
 from PIL import Image
 from scipy import ndimage as ndi
-SRC='source/'  # planches d'origine d'Asher (non versionnées) : 3.webp idle, 4-7.webp marche S/E/O/N
+SRC='../art/asher/'  # planches d'origine d'Asher (versionnées)
 
 def load(f): return np.asarray(Image.open(SRC+f).convert('RGBA')).astype(np.int16)
 
