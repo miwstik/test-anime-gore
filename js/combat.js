@@ -362,7 +362,7 @@
     } };
   }
   function hitFx(u, t, S, crit) {
-    const colors = { slash: '#d9c7ff', shadow: '#a64dff', spectral: '#6fe9ff', phantom: '#b45cff', holy: '#ffd36b', rune: '#4fe0e6', raven: '#8f6bff' };
+    const colors = { slash: '#d9c7ff', shadow: '#c0182c', spectral: '#ff6b5a', phantom: '#e2394b', /* compétences d'Asher : rouge de sa lame */ holy: '#ffd36b', rune: '#4fe0e6', raven: '#8f6bff' };
     const col = u.side === 'foe' ? '#ff4040' : colors[S.fx] || '#ffffff';
     if (S.kind === 'mag') { C.fx.push({ k: 'rune', x: t.x, y: t.y, t: 0, d: 0.6, color: col }); G.sfx('magic'); }
     else { C.fx.push({ k: 'slash', x: t.x, y: t.y, z: (t.size || 80) * 0.5, t: 0, d: 0.32, color: col, big: S.ult || crit, flip: Math.random() < 0.5 }); G.sfx('slash'); }
