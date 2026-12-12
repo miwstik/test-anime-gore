@@ -2,17 +2,13 @@ import numpy as np, json
 from PIL import Image
 from cut import load, clean, figure
 REPO='../assets/'  # lancer depuis tools/
-FH=250  # hauteur stockée de la silhouette (px)
-# La planche de repos dessine Asher plus trapu (tête et épaules plus larges) que la marche.
-# Réduction uniforme = il rapetisse à l'arrêt ; hauteur égale = il paraît plus gros.
-# Compromis : (largeur, hauteur) — presque la même taille, carrure resserrée.
-FIT={'idle':(0.9,0.97)}
+FH=250  # hauteur stockée de la silhouette en marche (px)
+# Planches d'origine (dans tools/source/, non versionnées). Toutes au même format :
+# 4 cases côte à côte, Asher dessiné à la même échelle d'une planche à l'autre.
+SRC_IDLE='9.webp'                       # repos : S, E, O, N
+SRC_WALK={'s':'4.webp','e':'5.webp','w':'8.webp','n':'7.webp'}  # marche, 4 images par direction
 
-def cells_idle():
-    a=clean(load('3.webp')); X=[(160,975),(1030,1830)]; Y=[(362,990),(1262,1895)]
-    return {'s':[figure(a,*X[0][:1],Y[0][0],X[0][1],Y[0][1])], 'e':[figure(a,X[1][0],Y[0][0],X[1][1],Y[0][1])],
-            'n':[figure(a,X[0][0],Y[1][0],X[0][1],Y[1][1])], 'w':[figure(a,X[1][0],Y[1][0],X[1][1],Y[1][1])]}
-def cells_walk(f):
+def cells(f):
     a=clean(load(f)); out=[]
     for x0 in (48,536,1032,1528):
         out.append(figure(a,max(0,x0-45),600,min(2000,x0+423+45),1435))
@@ -21,17 +17,20 @@ def cells_walk(f):
 def height(c):
     ys=np.where((c[...,3]>128).any(1))[0]; return ys.max()-ys.min()+1
 
-sheets={'idle':cells_idle(), 'walk':{'s':cells_walk('4.webp'),'e':cells_walk('5.webp'),'w':cells_walk('6.webp'),'n':cells_walk('7.webp')}}
-# échelle par planche : hauteur médiane des silhouettes -> FH
-def sheet_scale(frames): return FH/np.median([height(c) for c in frames])
+idle=cells(SRC_IDLE)
+sheets={'idle':{'s':[idle[0]],'e':[idle[1]],'w':[idle[2]],'n':[idle[3]]},
+        'walk':{d:cells(f) for d,f in SRC_WALK.items()}}
+# une seule échelle pour toutes les planches (calée sur la marche) : les tailles relatives
+# dessinées dans les planches sont conservées
+K=FH/np.median([height(c) for d in sheets['walk'].values() for c in d])
 anims={}
 for kind,dirs in sheets.items():
-    allf=[c for d in dirs.values() for c in d]; k=sheet_scale(allf); fx,fy=FIT.get(kind,(1,1)); print(kind,'scale',k,[height(c) for c in allf])
+    allf=[c for d in dirs.values() for c in d]; k=K; print(kind,'scale',k,[height(c) for c in allf])
     for d,frames in dirs.items():
         sm=[]
         for c in frames:
             im=Image.fromarray(c.astype(np.uint8),'RGBA').convert('RGBa')
-            im=im.resize((round(im.width*k*fx),round(im.height*k*fy)),Image.LANCZOS).convert('RGBA')
+            im=im.resize((round(im.width*k),round(im.height*k)),Image.LANCZOS).convert('RGBA')
             sm.append(np.asarray(im))
         # boîte commune (alignement de la planche conservé)
         H=max(s.shape[0] for s in sm); W=max(s.shape[1] for s in sm)
