@@ -38,8 +38,8 @@
     const tap = (id, fn) => $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); G.audioInit(); if (G.mode === 'explore' && !UI.modalOpen()) fn(); });
     tap('a-int', () => G.interact());
     tap('a-dash', () => G.Explore.tryDash(null));
-    tap('a-bag', () => UI.openBag());
-    tap('a-map', () => UI.openMap());
+    tap('bbag', () => UI.openBag());
+    tap('bmap', () => UI.openMap());
     tap('a-quick', () => G.usePotionQuick());
     tap('bubble', () => G.interact());
     tap('mmc', () => UI.openMap());
@@ -109,7 +109,7 @@
     $('team').innerHTML = G.PARTY_ORDER.map((id, i) => '<div class="tm' + (i === 0 ? ' lead' : '') + '" id="tm-' + id + '"><div class="por" style="background-image:' + heroPortrait(id) + '"></div><div><div class="nm"><span>' + G.HEROES[id].name + '</span><small id="tml-' + id + '"></small></div><div class="bar hp"><i id="tmh-' + id + '"></i><b id="tmt-' + id + '"></b></div><div class="bar mp"><i id="tmm-' + id + '"></i></div></div></div>').join('');
     teamBuilt = true;
     // le bandeau de quête se place sous le panneau d'équipe
-    requestAnimationFrame(() => { const r = $('team').getBoundingClientRect(); document.documentElement.style.setProperty('--qt', (r.height + 14) + 'px'); });
+    requestAnimationFrame(() => { const r = $('team').getBoundingClientRect(); document.documentElement.style.setProperty('--qt', (r.height + 12) + 'px'); });
   }
   function hud() {
     const st = G.state; if (!st) return;
