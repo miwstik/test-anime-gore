@@ -5,7 +5,7 @@ REPO='../assets/'  # lancer depuis tools/
 FH=250  # hauteur stockée de la silhouette en marche (px)
 # Planches d'origine (art/asher/planches/). Toutes au même format :
 # 4 cases côte à côte, Asher dessiné à la même échelle d'une planche à l'autre.
-SRC_IDLE='idle.webp'                      # repos : S, E, O, N
+SRC_IDLE='idle_corrige.webp'                # repos : S, E, O, N (cotte de mailles ajoutée par mail.py)
 SRC_WALK={d:f'walk_{d}.webp' for d in 'sewn'}  # marche, 4 images par direction
 SRC_ATTACK='attack_e.webp'                   # attaque, profil droit (combat)
 SRC_ULT='ult_e.webp'                      # ultime, profil droit (combat)
