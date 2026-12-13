@@ -1,0 +1,48 @@
+{
+  "idle": {
+    "sw": ["s1_r1_g1_f1", "s1_r1_g1_f2"],
+    "se": ["s1_r1_g2_f1", "s1_r1_g2_f2", "s1_r1_g2_f3", "s1_r1_g2_f4"],
+    "nw": ["s1_r1_g3_f1", "s1_r1_g3_f2"]
+  },
+  "walk": {
+    "sw": ["s1_r2_g1_f1", "s1_r2_g1_f2"],
+    "se": ["s1_r2_g2_f1", "s1_r2_g2_f2", "s1_r2_g2_f3", "s1_r2_g2_f4"],
+    "nw": ["s1_r2_g3_f1", "s1_r2_g3_f2", "s1_r2_g3_f3", "s1_r2_g3_f4"]
+  },
+  "attack": {
+    "se": ["s1_r5_g2_f1", "s1_r5_g2_f2", "s1_r5_g2_f3", "s1_r5_g2_f4"]
+  },
+  "ult": {
+    "se": ["s2_r5_g4_f2", "s2_r5_g4_f3", "s2_r5_g4_f4"]
+  },
+  "hurt": {
+    "se": ["s1_r6_g1_f2", "s1_r6_g1_f3"]
+  },
+  "down": {
+    "se": ["s1_r6_g1_f3", "s1_r6_g2_f2", "s1_r6_g2_f3", "s1_r6_g2_f4"]
+  },
+  "dash": {
+    "se": ["s1_r5_g1_f2", "s1_r5_g1_f3", "s1_r5_g1_f4"]
+  },
+  "notes": {
+    "general": "Épée tenue main droite sur toutes les images retenues. Échelle : repos/marche (rangées 1-2) ≈ 101 px, combat/dash (rangées 5-6 et s2_r5) ≈ 89-96 px : prévoir ≈ +5-10 % sur les animations de combat (ou -5-10 % sur repos/marche) pour éviter un saut de taille. Aucune case n'est identique au pixel près entre planches ; les copies des planches 2-3 ont été écartées au profit de l'original planche 1, sauf pour l'ultime qui n'existe qu'en planche 2.",
+    "idle.sw": "Seules s1_r1_g1 f1-f2 sont réellement SW (f3-f4 du même groupe sont SE). 2 images très proches : repos presque figé. Personnage décalé ≈ 10 px vers la droite dans la case (lame à gauche) : caler l'ancrage sur les pieds, pas sur le centre de case.",
+    "idle.se": "Vrai groupe SE de 4 images ; elles ne diffèrent que par du bruit de texture (écart 8-10), donc le repos paraît quasi immobile. Sert aussi de repos de combat (orienté droite). s1_r1_g1 f3-f4 sont des doublons de fait.",
+    "idle.nw": "s1_r1_g3 f1-f2 seulement : f3 est une vue de dos N avec l'épée à droite, f4 une pose intermédiaire à la cape différente. 2 images, repos presque figé.",
+    "idle.ne": "Aucune vraie image de repos NE (les groupes étiquetés NE sont des vues de face SE). Miroir horizontal de idle.nw proposé : l'épée passe en main gauche, peu visible de dos (la lame dépasse alors en bas à droite). Alternative réelle mais d'une autre direction : s1_r1_g3_f3 (dos N, épée à droite) en image fixe.",
+    "walk.sw": "Seules s1_r2_g1 f1-f2 sont SW (f3-f4 sont SE) : cycle de 2 images (pas d'appui puis grand pas), un peu saccadé. Si c'est trop pauvre, un miroir de walk.se (4 images) est possible mais met l'épée en main gauche ; non retenu car de vraies images existent.",
+    "walk.se": "Cycle de 4 images cohérent (jambes alternées, lame basse en travers). Sert aussi à l'approche en combat. s1_r2_g4 f2-f4 sont des variantes équivalentes (étiquetées NE à tort).",
+    "walk.nw": "Cycle de 4 images cohérent ; épée en main droite cachée, lame visible en bas à gauche, pommeau à droite.",
+    "walk.ne": "Aucune vraie marche NE (s1_r2_g4 = vues de face). Miroir de walk.nw proposé, épée en main gauche (lame en bas à droite).",
+    "attack.se": "« Frappe de l'ombre » s1_r5_g2 : fente lame pointée à droite → frappe au sol avec étincelles → fin de coup avec poussière. Personnage tourné vers la droite (SE proche E), face visible. Pas d'image d'anticipation : on passe directement du repos à la fente. Échelle ≈ 85-90 px (accroupi) contre ≈ 101 px pour le repos SE. Alternatives écartées : frappe de face S s1_r4_g1_f1-f3 + s2_r4_g1_f4 (direction S) ; frappe par-dessus la tête s1_r4_g4_f4 → f3 → f2 → s2_r4_g4_f3 (profil E, dos visible).",
+    "ult.se": "Tourbillon s2_r5_g4 f2-f4 (n'existe qu'en planche 2 ; la planche 3 en est une copie) : épée au-dessus de la tête → lame horizontale → garde basse, entouré d'un anneau rouge, et la dernière image retombe sur la pose du repos SE. f1 écartée (vue de dos NE). L'anneau touche ou est coupé par les bords gauche/droit de la case (surtout f4) : au détourage, le bord de l'effet sera net/coupé. Alternative sans effet coupé : enchaînement de 7 images s1_r5_g1_f2-f4 + s1_r5_g2_f1-f4 (ruée puis frappe), mais il recouvre attack et dash.",
+    "hurt.se": "s1_r6_g1 f2-f3 : recul vers la gauche, tête rejetée, marques d'impact côté droit (coup venu de la droite, adapté au combat). Limites : l'ÉPÉE A DISPARU sur ces images (elle réapparaît au retour au repos) et le design est un peu simplifié (capuche plus petite, pas d'écharpe). À valider ; à défaut, simuler les dégâts par un flash/recul du sprite de repos.",
+    "down.se": "Enchaîne le recul (s1_r6_g1_f3) puis la chute en arrière s1_r6_g2 f2-f4 ; la dernière image (allongé sur le dos, tête à gauche) est une pose au sol stable à figer. Le héros tombe vers la gauche, à l'opposé des ennemis. Épée absente sur toutes les images. La mort gore s1_r6_g3 est écartée (orientation du corps incohérente d'une image à l'autre).",
+    "dash.se": "Ruée s1_r5_g1 f2-f4 : course penchée vers la droite avec traînées rouges, lame traînante, 3 images en boucle. Existe seulement vers la droite (SE). Alternative : roulade s2_r3_g1 f2-f3 (2 images, épée absente). Pour les autres directions, une course NW existe (s1_r3_g3 f1-f4) mais sans traînée et à l'échelle réduite.",
+    "absent": "Aucune animation n'est omise faute d'images, mais repos/marche NE n'existent qu'en miroir, et dégâts/K.O. n'ont pas d'épée."
+  },
+  "mirror": {
+    "idle.ne": "idle.nw",
+    "walk.ne": "walk.nw"
+  }
+}
