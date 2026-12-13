@@ -59,6 +59,7 @@ def figure(a, x0,y0,x1,y1, own=None):
     rgb=c[...,:3]
     for i in range(1,n+1):
         if i==big or not mine[i-1]: continue
+        if sizes[i-1]>0.04*sizes[big-1]: keep|=lab==i; continue   # grosse pièce détachée de la case (épée au sol)
         yy,xx=np.where(lab==i)
         if xx.min()<bx0-50 or xx.max()>bx1+50 or yy.min()<by0-50 or yy.max()>by1+50: continue
         px=rgb[yy,xx]; sat=(px.max(-1)-px.min(-1)).mean()

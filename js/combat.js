@@ -419,7 +419,7 @@
         const n = G.nFrames(u.anim.name);
         frame = u.anim.loop ? frame % n : Math.min(n - 1, frame);
         if (!u.anim.loop && frame >= n - 1 && !u.dead && u.anim.kind !== 'death') { /* reste sur la dernière image jusqu'au retour à idle */ }
-        const alpha = u.dead && u.side === 'hero' ? 0.55 : u.alpha;
+        const alpha = u.dead && u.side === 'hero' ? 0.85 : u.alpha; // héros K.O. avec vraie animation : bien visible au sol
         if (u.dead && u.side === 'hero' && u.def.anims.down === u.def.anims.idle) {
           // pas d'animation de chute : silhouette affaissée
           ctx.save(); ctx.translate(sx, sy); ctx.scale(1, 0.55); G.drawSpr(ctx, u.anim.name, 0, 0, 0, u.scale, u.face, 0.45); ctx.restore();
