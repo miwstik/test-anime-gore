@@ -127,7 +127,7 @@
           "« Trois têtes pour garder la porte, trois étages pour l'atteindre. Celui qui tue le chien du seuil entend le Titan s'éveiller. »",
           "« Les hoplites ne savent pas qu'ils sont morts. Ils montent encore la garde pour une cité tombée il y a mille ans. »",
           "« La Gorgone ne pétrifie que ceux qui hésitent. Frappe vite, ou deviens statue parmi les statues. »",
-          "« Asher porte une lame qui boit le sang. Chaque entaille ouvre une plaie qui ne se referme pas. »",
+          "« Le Slayer porte une lame qui boit le sang. Chaque entaille ouvre une plaie qui ne se referme pas. »",
           "« Le Souverain des Morts appelle ses chiens quand il saigne. Ne lui laisse pas le temps de siffler. »",
         ];
         G.UI.dialog('Grimoire', lore[(m.seed + p.idx) % lore.length]); return;

@@ -153,7 +153,8 @@
     // sprites directionnels (héros avec dirAnims) : on choisit la planche selon la direction, sinon gauche/droite + miroir
     const da = h.dirAnims && o.dir ? h.dirAnims : null;
     const runOf = (d) => (da ? da.run + '_' + d : h.anims.run);
-    const anim = da ? (o.moving ? da.run : da.idle) + '_' + o.dir : o.moving ? h.anims.run : h.anims.idle;
+    let anim = da ? (o.moving ? da.run : da.idle) + '_' + o.dir : o.moving ? h.anims.run : h.anims.idle;
+    if (isLead && da && da.dash && E.p.dash > 0 && G.spr(da.dash + '_' + o.dir)) anim = da.dash + '_' + o.dir; // ruée (si la direction existe)
     const sc = h.size / G.sprH(h.anims.idle);
     const face = da ? null : o.face; // une planche par direction : jamais de miroir
     return {

@@ -7,6 +7,19 @@
   // ---- Héros ----
   // size = hauteur visuelle à l'écran (unités monde) ; les sprites sont mis à l'échelle dessus.
   G.HEROES = {
+    // Le Slayer (héros principal) : planches isométriques en 4 diagonales (se, sw, ne, nw ; ne = miroir de nw),
+    // attaque, ultime et K.O. tournés vers la droite. Pas d'animation de dégâts (flash sur le repos).
+    // Images choisies et réglées dans art/slayer/ (catalogue.md, anims.json), atlas : tools/slayer/build.py.
+    slayer: {
+      name: 'Slayer', role: 'Lame des ombres', color: '#d0263a', size: 66,
+      base: { hp: 180, mp: 60, atk: 24, mag: 12, def: 8, spd: 13, crit: 0.16 },
+      anims: { idle: 'slayer_idle_se', run: 'slayer_walk_se', attack: 'slayer_attack_se', ult: 'slayer_ult_se', down: 'slayer_ko_se' },
+      dirAnims: { idle: 'slayer_idle', run: 'slayer_walk', dash: 'slayer_dash' },
+      diag: true, // directions diagonales (voir explore.js)
+      fps: { idle: 4, run: 8, attack: 8, ult: 6, down: 8 },
+      skills: ['entaille', 'elan'], ult: 'lame', portrait: 'portrait_slayer',
+    },
+    // Asher : mis de côté (hors équipe). Pour le remettre : le placer en tête de G.PARTY_ORDER.
     // Asher : planches HD en 4 directions (repos qui respire + marche), attaque, ultime, dégâts et K.O. de profil.
     // Une animation de combat absente est simulée à partir du repos (voir combat.js).
     asher: {
@@ -31,7 +44,7 @@
       skills: ['runes', 'sceau'], ult: 'corbeau', portrait: 'portrait_soren',
     },
   };
-  G.PARTY_ORDER = ['asher', 'elena', 'soren'];
+  G.PARTY_ORDER = ['slayer', 'elena', 'soren'];
   G.statAt = (base, lvl) => ({
     hp: Math.round(base.hp * (1 + 0.13 * (lvl - 1))),
     mp: Math.round(base.mp * (1 + 0.08 * (lvl - 1))),

@@ -1,0 +1,433 @@
+{
+ "_doc": "Image i = case cells[i] translatée de offsets[i] (px de case, avant échelle) ; (ax, ay) = ancre au sol dans ce repère translaté (ay = dernière rangée de pixels des pieds), avant échelle ; mirror = miroir horizontal après translation autour de x = ax ; scale autour de l'ancre (1.0 = repos rangée 1). Voir ANIMATION.md. Aperçus : python3 tools/slayer/anim_check.py",
+ "slayer_idle_sw": {
+  "cells": [
+   "s1_r1_g1_f1",
+   "s1_r1_g1_f2"
+  ],
+  "offsets": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "scale": 1.0,
+  "ax": 67,
+  "ay": 113,
+  "fps": 3,
+  "loop": true,
+  "mirror": false
+ },
+ "slayer_idle_se": {
+  "cells": [
+   "s1_r1_g2_f1",
+   "s1_r1_g2_f2",
+   "s1_r1_g2_f3",
+   "s1_r1_g2_f4"
+  ],
+  "offsets": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "scale": 1.0,
+  "ax": 61,
+  "ay": 113,
+  "fps": 4,
+  "loop": true,
+  "mirror": false
+ },
+ "slayer_idle_nw": {
+  "cells": [
+   "s1_r1_g3_f1"
+  ],
+  "offsets": [
+   [
+    0,
+    0
+   ]
+  ],
+  "scale": 1.0,
+  "ax": 59,
+  "ay": 110,
+  "fps": 1,
+  "loop": true,
+  "mirror": false
+ },
+ "slayer_idle_ne": {
+  "cells": [
+   "s1_r1_g3_f1"
+  ],
+  "offsets": [
+   [
+    0,
+    0
+   ]
+  ],
+  "scale": 1.0,
+  "ax": 59,
+  "ay": 110,
+  "fps": 1,
+  "loop": true,
+  "mirror": true
+ },
+ "slayer_walk_sw": {
+  "cells": [
+   "s1_r2_g1_f1",
+   "s1_r2_g1_f2",
+   "s1_r2_g1_f1",
+   "s1_r1_g1_f1"
+  ],
+  "offsets": [
+   [
+    0,
+    3
+   ],
+   [
+    1,
+    0
+   ],
+   [
+    0,
+    3
+   ],
+   [
+    -4,
+    0
+   ]
+  ],
+  "scale": 1.0,
+  "ax": 64,
+  "ay": 113,
+  "fps": 8,
+  "loop": true,
+  "mirror": false
+ },
+ "slayer_walk_se": {
+  "cells": [
+   "s1_r2_g2_f1",
+   "s1_r2_g1_f4",
+   "s1_r2_g2_f3",
+   "s1_r2_g1_f3"
+  ],
+  "offsets": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    2
+   ],
+   [
+    -1,
+    0
+   ],
+   [
+    1,
+    2
+   ]
+  ],
+  "scale": 1.0,
+  "ax": 61,
+  "ay": 113,
+  "fps": 8,
+  "loop": true,
+  "mirror": false
+ },
+ "slayer_walk_nw": {
+  "cells": [
+   "s1_r2_g3_f1",
+   "s1_r2_g3_f2",
+   "s1_r2_g3_f3",
+   "s1_r2_g3_f4"
+  ],
+  "offsets": [
+   [
+    0,
+    3
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    2,
+    0
+   ],
+   [
+    1,
+    2
+   ]
+  ],
+  "scale": 1.0,
+  "ax": 57,
+  "ay": 112,
+  "fps": 8,
+  "loop": true,
+  "mirror": false
+ },
+ "slayer_walk_ne": {
+  "cells": [
+   "s1_r2_g3_f1",
+   "s1_r2_g3_f2",
+   "s1_r2_g3_f3",
+   "s1_r2_g3_f4"
+  ],
+  "offsets": [
+   [
+    0,
+    3
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    2,
+    0
+   ],
+   [
+    1,
+    2
+   ]
+  ],
+  "scale": 1.0,
+  "ax": 57,
+  "ay": 112,
+  "fps": 8,
+  "loop": true,
+  "mirror": true
+ },
+ "slayer_attack_se": {
+  "cells": [
+   "s1_r5_g2_f1",
+   "s1_r5_g2_f2",
+   "s1_r5_g2_f3",
+   "s1_r5_g2_f4"
+  ],
+  "offsets": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "scale": 1.1,
+  "ax": 61,
+  "ay": 111,
+  "fps": 8,
+  "loop": false,
+  "mirror": false
+ },
+ "slayer_ult_se": {
+  "cells": [
+   "s2_r5_g4_f2",
+   "s2_r5_g4_f3",
+   "s2_r5_g4_f4"
+  ],
+  "offsets": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "scale": 1.1,
+  "ax": 61,
+  "ay": 111,
+  "fps": 6,
+  "loop": false,
+  "mirror": false
+ },
+ "slayer_ko_se": {
+  "cells": [
+   "s1_r6_g1_f3",
+   "s1_r6_g2_f2",
+   "s1_r6_g2_f3",
+   "s1_r6_g2_f4"
+  ],
+  "offsets": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    0,
+    2
+   ],
+   [
+    0,
+    3
+   ]
+  ],
+  "scale": 1.06,
+  "ax": 54,
+  "ay": 112,
+  "fps": 8,
+  "loop": false,
+  "mirror": false
+ },
+ "slayer_dash_se": {
+  "cells": [
+   "s1_r5_g1_f2",
+   "s1_r5_g1_f3",
+   "s1_r5_g1_f4"
+  ],
+  "offsets": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "scale": 1.1,
+  "ax": 61,
+  "ay": 108,
+  "fps": 12,
+  "loop": true,
+  "mirror": false
+ },
+ "_alternatives": {
+  "slayer_walk_sw": {
+   "cells": [
+    "s1_r2_g1_f1",
+    "s1_r2_g1_f2"
+   ],
+   "offsets": [
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "scale": 1.0,
+   "ax": 64,
+   "ay": 113,
+   "fps": 5,
+   "loop": true,
+   "mirror": false
+  },
+  "slayer_walk_se": {
+   "cells": [
+    "s1_r2_g2_f1",
+    "s1_r2_g2_f2",
+    "s1_r2_g2_f3",
+    "s1_r2_g2_f4"
+   ],
+   "offsets": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     -1,
+     0
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "scale": 1.0,
+   "ax": 61,
+   "ay": 113,
+   "fps": 8,
+   "loop": true,
+   "mirror": false
+  },
+  "slayer_idle_nw": {
+   "cells": [
+    "s1_r1_g3_f1"
+   ],
+   "offsets": [
+    [
+     0,
+     0
+    ]
+   ],
+   "scale": 1.0,
+   "ax": 59,
+   "ay": 110,
+   "fps": 1,
+   "loop": true,
+   "mirror": false
+  },
+  "slayer_idle_nw_2images": {
+   "cells": [
+    "s1_r1_g3_f1",
+    "s1_r1_g3_f2"
+   ],
+   "offsets": [
+    [
+     0,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "scale": 1.0,
+   "ax": 59,
+   "ay": 110,
+   "fps": 2,
+   "loop": true,
+   "mirror": false,
+   "_why": "écarté par l'intégrateur : la lame raccourcit de 15 px sur la 2e image (pulsation)"
+  }
+ }
+}
