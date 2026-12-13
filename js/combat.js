@@ -29,7 +29,7 @@
     const r = C.map.arena, c = G.iso(r.cx, r.cy), t = G.unIso(c.x + ox, c.y + oy);
     u.x = u.hx = t.x; u.y = u.hy = t.y;
   }
-  const HERO_POS = { asher: [-50, 34], elena: [-124, 56], soren: [-140, -8] };
+  const HERO_POS = { slayer: [-50, 34], asher: [-50, 34], elena: [-124, 56], soren: [-140, -8] };
   const FOE_POS = [[80, -34], [146, 14], [24, -82]];
   const BOSS_POS = [92, -50];
 
@@ -218,7 +218,7 @@
     if (S.revive) for (const t of C.units.filter((x) => x.side === own && x.dead)) revive(t, S.revive);
     await G.sleep(dur * 0.45);
     // retour
-    if (melee) { setAnim(u, 'run', undefined, 'w'); await tween(u, u.hx, u.hy, 260); }
+    if (melee) { setAnim(u, 'run', undefined, u.def.diag ? 'sw' : 'w'); await tween(u, u.hx, u.hy, 260); }
     if (!u.dead) setAnim(u, 'idle');
   }
 
@@ -362,7 +362,7 @@
     } };
   }
   function hitFx(u, t, S, crit) {
-    const colors = { slash: '#d9c7ff', shadow: '#c0182c', spectral: '#ff6b5a', phantom: '#e2394b', /* compétences d'Asher : rouge de sa lame */ holy: '#ffd36b', rune: '#4fe0e6', raven: '#8f6bff' };
+    const colors = { slash: '#d9c7ff', shadow: '#c0182c', spectral: '#ff6b5a', phantom: '#e2394b', /* compétences du héros à la lame rouge */ holy: '#ffd36b', rune: '#4fe0e6', raven: '#8f6bff' };
     const col = u.side === 'foe' ? '#ff4040' : colors[S.fx] || '#ffffff';
     if (S.kind === 'mag') { C.fx.push({ k: 'rune', x: t.x, y: t.y, t: 0, d: 0.6, color: col }); G.sfx('magic'); }
     else { C.fx.push({ k: 'slash', x: t.x, y: t.y, z: (t.size || 80) * 0.5, t: 0, d: 0.32, color: col, big: S.ult || crit, flip: Math.random() < 0.5 }); G.sfx('slash'); }

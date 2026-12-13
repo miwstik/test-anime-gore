@@ -6,7 +6,7 @@
   E.init = function (map) {
     E.map = map;
     const s = map.spawn;
-    E.p = { x: s.x + 0.5, y: s.y + 0.5, face: 'right', dir: 'e', moving: false, t: 0, dash: 0, dvx: 0, dvy: 0, ghosts: [], stepT: 0 };
+    E.p = { x: s.x + 0.5, y: s.y + 0.5, face: 'right', dir: LEAD().diag ? 'se' : 'e', moving: false, t: 0, dash: 0, dvx: 0, dvy: 0, ghosts: [], stepT: 0 };
     E.trail = [];
     for (let i = 0; i < 60; i++) { const tx = E.p.x - 0.045 * i, ty = E.p.y + 0.045 * i; E.trail.push({ x: G.isBlocked(map, Math.floor(tx), Math.floor(ty)) ? E.p.x : tx, y: G.isBlocked(map, Math.floor(tx), Math.floor(ty)) ? E.p.y : ty, face: 'right', moving: false }); }
     E.follow = [{ id: 'elena', x: E.p.x - 0.8, y: E.p.y + 0.4, face: 'right', moving: false }, { id: 'soren', x: E.p.x - 0.4, y: E.p.y + 0.9, face: 'right', moving: false }];
@@ -42,11 +42,21 @@
   const dirOf = (dx, dy, prev) => {
     const sx = dx - dy, sy = (dx + dy) * 0.5, ax = Math.abs(sx), ay = Math.abs(sy);
     if (ax < 0.001 && ay < 0.001) return prev;
+    if (LEAD().diag) {
+      // planches en diagonales (se, sw, ne, nw) : une composante presque nulle garde la moitié précédente
+      const v = ay > ax * 0.2 ? (sy > 0 ? 's' : 'n') : prev[0] === 'n' ? 'n' : 's';
+      const h = ax > ay * 0.2 ? (sx > 0 ? 'e' : 'w') : prev.endsWith('w') ? 'w' : 'e';
+      return v + h;
+    }
     const wasSide = prev === 'e' || prev === 'w';
     const side = wasSide ? ax > ay * 0.75 : ax > ay * 1.33;
     return side ? (sx > 0 ? 'e' : 'w') : (sy > 0 ? 's' : 'n');
   };
-  const DIR_VEC = { e: { x: 0.707, y: -0.707 }, w: { x: -0.707, y: 0.707 }, s: { x: 0.707, y: 0.707 }, n: { x: -0.707, y: -0.707 } };
+  const DIR_VEC = {
+    e: { x: 0.707, y: -0.707 }, w: { x: -0.707, y: 0.707 }, s: { x: 0.707, y: 0.707 }, n: { x: -0.707, y: -0.707 },
+    se: { x: 1, y: 0 }, sw: { x: 0, y: 1 }, ne: { x: 0, y: -1 }, nw: { x: -1, y: 0 },
+  };
+  const LEAD = () => G.HEROES[G.PARTY_ORDER[0]];
 
   E.tryDash = function (dir) {
     const p = E.p, st = G.state;
@@ -140,7 +150,7 @@
   // ---------- rendu ----------
   function heroDrawable(id, o, isLead) {
     const h = G.HEROES[id];
-    // sprites directionnels (Asher) : on choisit la planche selon la direction, sinon gauche/droite + miroir
+    // sprites directionnels (héros avec dirAnims) : on choisit la planche selon la direction, sinon gauche/droite + miroir
     const da = h.dirAnims && o.dir ? h.dirAnims : null;
     const runOf = (d) => (da ? da.run + '_' + d : h.anims.run);
     const anim = da ? (o.moving ? da.run : da.idle) + '_' + o.dir : o.moving ? h.anims.run : h.anims.idle;
@@ -193,7 +203,7 @@
 
   E.render = function (ctx, view) {
     const m = E.map, p = E.p;
-    const actors = [heroDrawable('asher', p, true), heroDrawable('elena', E.follow[0]), heroDrawable('soren', E.follow[1]), ravenDrawable()];
+    const actors = [heroDrawable(G.PARTY_ORDER[0], p, true), heroDrawable('elena', E.follow[0]), heroDrawable('soren', E.follow[1]), ravenDrawable()];
     for (const e of m.enemies) actors.push(enemyDrawable(e));
     // particules (dessinées comme un acteur très en avant)
     actors.push({

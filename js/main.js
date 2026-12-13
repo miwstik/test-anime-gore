@@ -310,6 +310,7 @@
     const base = G.newState();
     G.state = Object.assign(base, s || {}); G.setSound(G.state.sound !== false);
     const hs = G.state.heroes; if (hs.kai) { if (!hs.asher) hs.asher = hs.kai; delete hs.kai; } // ancienne sauvegarde : Kai -> Asher
+    const lead = G.PARTY_ORDER[0]; if (!hs[lead]) hs[lead] = Object.assign({}, hs.asher || G.newState().heroes[lead]); // le héros principal reprend la progression d'Asher (mis de côté)
     camInit = false; G.loadFloor(); G.mode = 'explore'; G.UI.showHud(true); G.UI.banner('Étage ' + G.state.floor);
   };
   G.toTitle = function () {
