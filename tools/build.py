@@ -9,6 +9,7 @@ SRC_IDLE='idle.webp'                      # repos : S, E, O, N
 SRC_WALK={d:f'walk_{d}.webp' for d in 'sewn'}  # marche, 4 images par direction
 SRC_ATTACK='attack_e.webp'                   # attaque, profil droit (combat)
 SRC_ULT='ult_e.webp'                      # ultime, profil droit (combat)
+SRC_HURT='hurt_e.webp'                    # dégâts reçus, profil droit (combat)
 
 def cells(f):
     P=400; a=np.pad(clean(load(f)),((0,0),(P,P),(0,0))); out=[]  # marge : aucune fenêtre rognée (alignement conservé)
@@ -23,7 +24,8 @@ idle=cells(SRC_IDLE)
 sheets={'idle':{'s':[idle[0]],'e':[idle[1]],'w':[idle[2]],'n':[idle[3]]},
         'walk':{d:cells(f) for d,f in SRC_WALK.items()},
         'attack':{'e':cells(SRC_ATTACK)},
-        'ult':{'e':cells(SRC_ULT)}}
+        'ult':{'e':cells(SRC_ULT)},
+        'hurt':{'e':cells(SRC_HURT)}}
 # une seule échelle pour toutes les planches (calée sur la marche) : les tailles relatives
 # dessinées dans les planches sont conservées
 K=FH/np.median([height(c) for d in sheets['walk'].values() for c in d])
@@ -81,7 +83,7 @@ bg=Image.new('RGBA',(maxw,H),(30,24,40,255)); bg.alpha_composite(Image.fromarray
 
 # ---- export des découpes (art/asher/decoupes/) : hd = pleine résolution, jeu = taille du jeu ----
 import os, shutil
-NAMES={'idle':'repos','walk':'marche','attack':'attaque','ult':'ultime'}
+NAMES={'idle':'repos','walk':'marche','attack':'attaque','ult':'ultime','hurt':'degats'}
 DIRS={'s':'sud','e':'est','w':'ouest','n':'nord'}
 OUT='../art/asher/decoupes/'
 shutil.rmtree(OUT, ignore_errors=True)
