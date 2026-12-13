@@ -5,7 +5,7 @@ REPO='../assets/'  # lancer depuis tools/
 FH=250  # hauteur stockée de la silhouette en marche (px)
 # Planches d'origine (art/asher/planches/). Toutes au même format :
 # 4 cases côte à côte, Asher dessiné à la même échelle d'une planche à l'autre.
-SRC_IDLE='idle_corrige.webp'                # repos : S, E, O, N (cotte de mailles ajoutée par mail.py)
+SRC_IDLE={d:f'idle_{d}.webp' for d in 'sewn'}  # repos (respiration), 4 images par direction
 SRC_WALK={d:f'walk_{d}.webp' for d in 'sewn'}  # marche, 4 images par direction
 SRC_ATTACK='attack_e.webp'                   # attaque, profil droit (combat)
 SRC_ULT='ult_e.webp'                      # ultime, profil droit (combat)
@@ -21,8 +21,7 @@ def cells(f):
 def height(c):
     ys=np.where((c[...,3]>128).any(1))[0]; return ys.max()-ys.min()+1
 
-idle=cells(SRC_IDLE)
-sheets={'idle':{'s':[idle[0]],'e':[idle[1]],'w':[idle[2]],'n':[idle[3]]},
+sheets={'idle':{d:cells(f) for d,f in SRC_IDLE.items()},
         'walk':{d:cells(f) for d,f in SRC_WALK.items()},
         'attack':{'e':cells(SRC_ATTACK)},
         'ult':{'e':cells(SRC_ULT)},
@@ -73,7 +72,7 @@ sprites={}
 for name,fr in place:
     for (x,y,w,h,c) in fr: atlas[y:y+h,x:x+w]=c
     a=anims[name]; kind=name.split('_')[1]
-    d={'img':'h0','fps':8 if kind=='walk' else 6,'ax':a['ax'],'ay':a['ay'],'frames':[[x,y,w,h] for (x,y,w,h,_) in fr]}
+    d={'img':'h0','fps':{'walk':8,'idle':4}.get(kind,6),'ax':a['ax'],'ay':a['ay'],'frames':[[x,y,w,h] for (x,y,w,h,_) in fr]}
     if name!='portrait_asher':
         d['bodyH']=FH; d['facing']='left' if name.endswith('_w') else 'right'
     sprites[name]=d

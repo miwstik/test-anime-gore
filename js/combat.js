@@ -62,7 +62,7 @@
     // Animation manquante : on garde la pose de repos ; pour une action, une fente procédurale la remplace (voir draw).
     const proc = (!name || !G.spr(name)) && (kind === 'attack' || kind === 'cast' || kind === 'ult');
     if (!name || !G.spr(name)) name = names.idle;
-    u.anim = { kind, name, t: 0, fps: FPS[kind] || 10, proc, dir: name.endsWith('_' + dir) ? dir : null, loop: loop === undefined ? kind === 'idle' || kind === 'run' : loop };
+    u.anim = { kind, name, t: 0, fps: (u.def.fps && u.def.fps[kind]) || FPS[kind] || 10, proc, dir: name.endsWith('_' + dir) ? dir : null, loop: loop === undefined ? kind === 'idle' || kind === 'run' : loop };
   }
   const animDur = (u) => (G.nFrames(u.anim.name) / u.anim.fps) * 1000;
 

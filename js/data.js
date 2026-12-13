@@ -7,7 +7,7 @@
   // ---- Héros ----
   // size = hauteur visuelle à l'écran (unités monde) ; les sprites sont mis à l'échelle dessus.
   G.HEROES = {
-    // Asher : planches HD en 4 directions (repos + marche), attaque, ultime, dégâts et K.O. de profil.
+    // Asher : planches HD en 4 directions (repos qui respire + marche), attaque, ultime, dégâts et K.O. de profil.
     // Une animation de combat absente est simulée à partir du repos (voir combat.js).
     asher: {
       name: 'Asher', role: 'Lame écarlate', color: '#e2343f', size: 66,
@@ -15,6 +15,7 @@
       anims: { idle: 'asher_idle_e', run: 'asher_walk_e', attack: 'asher_attack_e', ult: 'asher_ult_e', hurt: 'asher_hurt_e', down: 'asher_ko_e' },
       // dirAnims : préfixe des sprites directionnels (_s, _e, _n, _w) utilisés en exploration
       dirAnims: { idle: 'asher_idle', run: 'asher_walk' },
+      fps: { idle: 4 }, // respiration en 4 images : plus lente que le repos par défaut du combat
       skills: ['entaille', 'elan'], ult: 'lame', portrait: 'portrait_asher',
     },
     elena: {
